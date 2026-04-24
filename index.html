@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#030508">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AyiPay</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#F5C842; --gold2:#c99d1a;
+  --green:#00D4A1; --red:#FF4D6A; --blue:#3B8EFF; --purple:#8B5CF6;
+  --bg:#050812; --s1:#080d1c; --s2:#0d1220; --s3:#111827;
+  --b1:rgba(255,255,255,.06); --b2:rgba(255,255,255,.10);
+  --text:#EEF2FF; --text2:#a8b4cc; --muted:#4e5e7a; --muted2:#7a8ba8;
+  --tab-h:72px; --hdr-h:60px; --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;max-width:430px;margin:0 auto;}
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 500px 350px at 85% 0%,rgba(245,200,66,.055) 0%,transparent 60%),
+    radial-gradient(ellipse 400px 300px at 5% 90%,rgba(0,212,161,.04) 0%,transparent 60%),
+    radial-gradient(ellipse 300px 250px at 50% 50%,rgba(59,142,255,.03) 0%,transparent 60%);}
+
+/* ── PAGES ── */
+.page{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(14px);transition:opacity .2s ease,transform .2s ease;z-index:10;overflow:hidden;max-width:430px;margin:0 auto;}
+.page.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.page.exit{transform:translateX(-14px);}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tab-h) + 20px);}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* ── HEADER ── */
+.hdr{height:var(--hdr-h);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(5,8,18,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);flex-shrink:0;z-index:5;}
+.hdr-logo{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:9px;}
+.hdr-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--blue));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#000;}
+.hdr-logo em{color:var(--gold);font-style:normal;}
+.hdr-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;}
+.hdr-r{display:flex;gap:8px;}
+.hdr-btn{width:36px;height:36px;border-radius:10px;background:var(--s1);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;position:relative;color:var(--text2);}
+.hdr-btn:active{transform:scale(.92);}
+.ndot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg);}
+
+/* ── TAB BAR — 4 TABS + CENTER CTA ── */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--tab-h);background:rgba(6,10,22,.97);backdrop-filter:blur(28px);border-top:1px solid var(--b1);display:flex;align-items:center;z-index:100;padding-bottom:env(safe-area-inset-bottom,0px);}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:all .15s;position:relative;padding:8px 0;}
+.tab:active{transform:scale(.9);}
+.tab-lbl{font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:.2px;}
+.tab.active .tab-lbl{color:var(--gold);}
+.tab.active::before{content:'';position:absolute;top:0;width:28px;height:2px;border-radius:0 0 3px 3px;background:var(--gold);}
+.tab-cta{flex:1.2;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tab-cta-btn{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--gold),#c99d1a);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(245,200,66,.3);transition:all .2s;color:#000;}
+.tab-cta-btn:active{transform:scale(.9);}
+
+/* ── COMPONENTS ── */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;}
+.sec-lbl{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.3px;padding:0 20px;margin-bottom:12px;}
+.sec-lbl em{color:var(--gold);font-style:normal;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:50px;font-size:11px;font-weight:700;}
+.pill-g{background:rgba(0,212,161,.1);color:var(--green);}
+.pill-r{background:rgba(255,77,106,.1);color:var(--red);}
+.pill-au{background:rgba(245,200,66,.1);color:var(--gold);}
+.pill-bl{background:rgba(59,142,255,.1);color:var(--blue);}
+.spark{display:flex;align-items:flex-end;gap:2px;height:28px;}
+.spark span{width:3px;border-radius:1.5px;}
+.btn{width:100%;padding:15px;border-radius:13px;border:none;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:.2px;}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#c99d1a);color:#060400;}
+.btn-green{background:linear-gradient(135deg,var(--green),#00a87e);color:#002018;}
+.btn-ghost{background:var(--s2);color:var(--text2);border:1px solid var(--b1);}
+.btn-red{background:rgba(255,77,106,.1);color:var(--red);border:1px solid rgba(255,77,106,.2);}
+.btn-blue{background:linear-gradient(135deg,var(--blue),#1a6acc);color:#fff;}
+.inp-wrap{background:var(--s2);border:1.5px solid var(--b1);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:10px;transition:border-color .2s;}
+.inp-wrap:focus-within{border-color:rgba(245,200,66,.4);}
+.inp-wrap input,.inp-wrap textarea{flex:1;background:none;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);}
+.inp-wrap input::placeholder,.inp-wrap textarea::placeholder{color:var(--muted);}
+.list-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.028);transition:background .12s;cursor:pointer;}
+.list-row:last-child{border-bottom:none;}
+.list-row:active{background:rgba(255,255,255,.02);}
+.coin-badge{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;flex-shrink:0;}
+
+/* ── QUICK ACTIONS 3x2 grid ── */
+.qa-grid{display:flex;gap:8px;padding:0 16px;margin-bottom:24px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.qa-grid::-webkit-scrollbar{display:none;}
+.qa-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--b1);cursor:pointer;transition:all .2s;flex:1;min-width:0;}
+.qa-item:active{transform:scale(.93);border-color:rgba(245,200,66,.2);}
+.qa-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.qa-lbl{font-size:11px;font-weight:600;color:var(--text2);white-space:nowrap;}
+
+/* ── BALANCE HERO ── */
+.bal-hero{margin:16px;padding:26px 24px;background:linear-gradient(145deg,#0b1424,#080f1e);border:1px solid rgba(245,200,66,.1);border-radius:22px;position:relative;overflow:hidden;}
+.bal-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,66,.07),transparent 65%);}
+.bal-hero::after{content:'AYI';position:absolute;bottom:-22px;right:-8px;font-family:'Syne',sans-serif;font-size:96px;font-weight:800;color:rgba(245,200,66,.04);pointer-events:none;line-height:1;}
+.bh-lbl{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px;}
+.bh-amt{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:4px;}
+.bh-htg{font-size:13px;color:var(--muted2);margin-bottom:18px;}
+.bh-chg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green);}
+
+/* ── ORDER CARDS ── */
+.ord-card{background:var(--s1);border:1px solid var(--b1);border-radius:16px;overflow:hidden;transition:all .2s;}
+.ord-card-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--b1);}
+.ord-type-badge{padding:5px 11px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:800;flex-shrink:0;}
+.ord-ref{font-family:monospace;font-size:11px;color:var(--muted2);}
+.ord-time{font-size:11px;color:var(--muted2);margin-left:auto;}
+.ord-info{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ord-field{background:var(--s2);border-radius:10px;padding:10px 12px;}
+.ord-field-lbl{font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.ord-field-val{font-weight:600;font-size:13px;word-break:break-all;}
+.ord-field.full{grid-column:1/-1;}
+.ord-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--b1);}
+.ord-complete{flex:1;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--green),#00a87e);color:#002018;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;}
+.ord-complete:active{transform:scale(.97);}
+.ord-reject{padding:11px 16px;border-radius:10px;border:none;background:rgba(255,77,106,.1);color:var(--red);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.ord-reject:active{transform:scale(.97);}
+/* completed card */
+.ord-card.completed{opacity:.65;}
+.ord-card.completed .ord-card-top{border-bottom-color:rgba(0,212,161,.2);}
+/* ── WITHDRAW EXTRAS ── */
+.wd-cur-btn{flex:1;padding:9px;border-radius:8px;border:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;background:transparent;color:var(--muted2);}
+.wd-cur-btn.active{background:var(--s2);color:var(--gold);}
+.prog-step{display:flex;align-items:flex-start;gap:16px;padding-bottom:22px;position:relative;}
+.prog-step:last-child{padding-bottom:0;}
+.prog-step:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--b1);z-index:0;}
+.prog-step.done:not(:last-child)::before{background:var(--green);}
+.prog-step.act:not(:last-child)::before{background:linear-gradient(to bottom,var(--gold),var(--b1));}
+.prog-dot{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;border:2px solid var(--b2);background:var(--s2);}
+.prog-dot.done{background:rgba(0,212,161,.1);border-color:rgba(0,212,161,.4);}
+.prog-dot.act{background:rgba(245,200,66,.1);border-color:rgba(245,200,66,.4);animation:prog-pulse 2s infinite;}
+@keyframes prog-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,200,66,.3)}50%{box-shadow:0 0 0 8px rgba(245,200,66,.0)}}
+/* ── BUY SHEET ── */
+.buy-crypto-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.buy-crypto-card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--s2);border:1.5px solid var(--b1);border-radius:14px;cursor:pointer;transition:all .2s;}
+.buy-crypto-card:active{transform:scale(.97);}
+.buy-crypto-card.sel{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.04);}
+.buy-crypto-card.sel .buy-c-name{color:var(--gold);}
+.buy-c-info{flex:1;}
+.buy-c-name{font-weight:800;font-size:15px;font-family:'Syne',sans-serif;}
+.buy-c-net{font-size:11px;color:var(--muted2);margin-top:2px;}
+.buy-c-price{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;text-align:right;}
+.buy-c-chg{font-size:11px;font-weight:700;margin-top:2px;text-align:right;}
+.dest-opt{display:flex;align-items:center;gap:14px;padding:15px;background:var(--s2);border:1.5px solid var(--b1);border-radius:14px;cursor:pointer;transition:all .2s;margin-bottom:10px;}
+.dest-opt:active{transform:scale(.97);}
+.dest-opt.sel{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.04);}
+.dest-opt.sel .dest-lbl{color:var(--gold);}
+.dest-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dest-lbl{font-weight:700;font-size:14px;}
+.dest-sub{font-size:12px;color:var(--muted2);margin-top:2px;}
+.addr-inp-wrap{position:relative;}
+.addr-status{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;}
+.addr-checking{animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+.buy-summary{background:var(--bg);border:1px solid var(--b1);border-radius:14px;padding:16px;margin-bottom:16px;}
+.buy-sum-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;}
+.buy-sum-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,.04);}
+/* ── TICKER ── */
+.ticker-wrap{overflow:hidden;padding:10px 0;margin:0 0 22px;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--s1);}
+.ticker{display:flex;gap:40px;width:max-content;animation:ticker 32s linear infinite;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.tick-nm{font-weight:700;font-size:12px;}
+.tick-px{font-size:12px;color:var(--muted2);}
+.tick-ch{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;}
+
+/* ── MARCHÉ PAGE ── */
+.mkt-header{padding:20px 20px 14px;}
+.mkt-header-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.mkt-header-sub{font-size:13px;color:var(--muted2);}
+.mkt-filter{display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;}
+.mkt-filter::-webkit-scrollbar{display:none;}
+.mft{padding:7px 16px;border-radius:20px;background:transparent;border:1px solid var(--b1);color:var(--muted2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.mft.active{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.25);color:var(--gold);}
+.mkt-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.028);cursor:pointer;transition:background .12s;}
+.mkt-row:last-child{border-bottom:none;}
+.mkt-row:active{background:rgba(255,255,255,.02);}
+.mkt-rank{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);width:20px;text-align:center;flex-shrink:0;}
+.mkt-info{flex:1;}
+.mkt-name{font-weight:700;font-size:14px;}
+.mkt-cap{font-size:11px;color:var(--muted2);margin-top:1px;}
+.mkt-price{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;text-align:right;}
+.mkt-change{font-size:11px;font-weight:700;margin-top:2px;text-align:right;}
+.mkt-buy-btn{padding:7px 14px;border-radius:9px;border:none;background:rgba(245,200,66,.1);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+.mkt-buy-btn:active{background:rgba(245,200,66,.2);}
+
+/* ── EXCHANGE ── */
+.ex-card{margin:16px;padding:24px;background:var(--s1);border:1px solid var(--b1);border-radius:22px;position:relative;overflow:hidden;}
+.ex-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.ex-tabs{display:flex;gap:6px;margin-bottom:20px;}
+.ex-tab{flex:1;padding:10px;border-radius:10px;border:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;background:var(--s2);color:var(--muted2);}
+.ex-tab.buy{background:rgba(0,212,161,.1);color:var(--green);}
+.ex-tab.sell{background:rgba(255,77,106,.1);color:var(--red);}
+.ex-tab.conv{background:rgba(59,142,255,.1);color:var(--blue);}
+.ex-field{background:var(--bg);border:1.5px solid var(--b1);border-radius:14px;padding:16px;margin-bottom:8px;transition:border-color .2s;}
+.ex-field:focus-within{border-color:rgba(245,200,66,.35);}
+.ex-lbl{font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;}
+.ex-row{display:flex;align-items:center;gap:10px;}
+.ex-row input{flex:1;background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);width:0;}
+.ex-row input::placeholder{color:var(--muted);}
+.cur-btn{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--b1);border-radius:11px;padding:9px 13px;cursor:pointer;flex-shrink:0;transition:all .15s;}
+.cur-btn:active{background:var(--s3);}
+.cur-ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;}
+.cur-nm{font-weight:700;font-size:13px;}
+.swap-row{display:flex;justify-content:center;margin:4px 0;}
+.swap-inner{width:36px;height:36px;border-radius:50%;background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .2s;color:var(--muted2);}
+.swap-inner:active{transform:rotate(180deg);}
+.rate-strip{display:flex;justify-content:space-between;font-size:12px;color:var(--muted2);margin:12px 0;}
+.rate-val{color:var(--green);font-weight:700;}
+.pay-methods{display:flex;gap:8px;margin-bottom:16px;}
+.pay-opt{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--b1);background:var(--s2);font-size:12px;font-weight:600;color:var(--muted2);text-align:center;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.pay-opt.sel{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.25);color:var(--gold);}
+
+/* ── WALLET ── */
+.wal-hero{margin:16px;padding:24px;background:linear-gradient(145deg,#0b1424,#080f1e);border:1px solid rgba(59,142,255,.12);border-radius:22px;text-align:center;position:relative;overflow:hidden;}
+.wal-hero::before{content:'';position:absolute;top:0;inset-x:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);}
+.wh-lbl{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:6px;}
+.wh-amt{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;letter-spacing:-1.5px;margin-bottom:4px;}
+.wh-sub{font-size:13px;color:var(--muted2);margin-bottom:20px;}
+.wh-btns{display:flex;gap:8px;}
+.wh-btn{flex:1;padding:11px 6px;border-radius:11px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.wh-btn:active{transform:scale(.95);}
+.wh-rcv{background:rgba(0,212,161,.1);color:var(--green);}
+.wh-snd{background:rgba(255,77,106,.1);color:var(--red);}
+.wh-sld{background:rgba(245,200,66,.08);color:var(--gold);}
+.wh-swp{background:rgba(59,142,255,.1);color:var(--blue);}
+.wh-wd{background:rgba(139,92,246,.1);color:var(--purple);}
+
+/* ── DEPOSIT COINS (only 6) ── */
+.dep-coin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.dep-coin-card{background:var(--s2);border:1.5px solid var(--b1);border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;}
+.dep-coin-card:active{transform:scale(.95);}
+.dep-coin-card.sel{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.04);}
+.dep-coin-card.sel .dep-coin-sym{color:var(--gold);}
+.dep-coin-sym{font-weight:800;font-size:13px;font-family:'Syne',sans-serif;}
+.dep-coin-net{font-size:10px;color:var(--muted2);}
+.dep-addr-box{background:var(--bg);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+.dep-addr-lbl{font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
+.dep-addr-txt{font-family:monospace;font-size:12px;color:var(--gold);word-break:break-all;line-height:1.6;}
+.dep-copy-btn{width:100%;padding:12px;border-radius:11px;border:none;background:rgba(245,200,66,.1);color:var(--gold);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;transition:all .15s;}
+.dep-copy-btn:active{background:rgba(245,200,66,.2);}
+.dep-qr-wrap{background:#fff;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;width:160px;height:160px;margin:0 auto 16px;}
+
+/* ── PROFILE ── */
+.prof-hero{display:flex;flex-direction:column;align-items:center;padding:28px 20px 22px;text-align:center;}
+.prof-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#000;margin-bottom:14px;box-shadow:0 0 0 4px rgba(245,200,66,.1),0 0 0 8px rgba(245,200,66,.04);}
+.prof-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.prof-email{font-size:13px;color:var(--muted2);margin-bottom:12px;}
+.prof-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.set-lbl{font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:12px 20px 6px;}
+.set-item{display:flex;align-items:center;gap:13px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.025);cursor:pointer;transition:background .12s;}
+.set-item:last-child{border-bottom:none;}
+.set-item:active{background:rgba(255,255,255,.02);}
+.set-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.set-title{font-weight:500;font-size:14px;flex:1;}
+.set-val{font-size:12px;color:var(--muted2);margin-right:6px;}
+.set-arr{font-size:12px;color:var(--muted);}
+.toggle{width:42px;height:24px;border-radius:12px;background:var(--s3);border:1px solid var(--b2);position:relative;cursor:pointer;transition:all .25s;flex-shrink:0;}
+.toggle.on{background:var(--green);border-color:var(--green);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s;}
+.toggle.on::after{transform:translateX(18px);}
+
+/* ── REFERRAL ── */
+.ref-hero{margin:16px;padding:26px 24px;background:linear-gradient(145deg,#100c22,#09081a);border:1px solid rgba(139,92,246,.2);border-radius:22px;text-align:center;position:relative;overflow:hidden;}
+.ref-hero::before{content:'';position:absolute;top:0;inset-x:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.rh-amt{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;letter-spacing:-2px;color:var(--gold);line-height:1;margin-bottom:2px;}
+.rh-unit{font-size:13px;color:var(--gold);font-weight:700;margin-bottom:14px;}
+.ref-stats{display:flex;gap:10px;padding:0 16px;margin-bottom:20px;}
+.rs-card{flex:1;background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:14px 10px;text-align:center;}
+.rs-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.rs-lbl{font-size:11px;color:var(--muted2);margin-top:4px;}
+
+/* ── ADMIN ── */
+.adm-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;}
+.adm-kpi{background:var(--s1);border:1px solid var(--b1);border-radius:16px;padding:18px;position:relative;overflow:hidden;}
+.adm-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;}
+.ak-gold::before{background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.ak-green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.ak-blue::before{background:linear-gradient(90deg,transparent,var(--blue),transparent);}
+.ak-purple::before{background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.adm-kpi-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:4px;}
+.adm-kpi-lbl{font-size:11px;color:var(--muted2);}
+.adm-kpi-d{font-size:11px;font-weight:700;margin-top:4px;color:var(--green);}
+.adm-alert{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;margin:0 16px 10px;font-size:12px;font-weight:500;}
+.adm-warn{background:rgba(255,140,0,.07);border:1px solid rgba(255,140,0,.18);color:#FF8C00;}
+.adm-tab-row{display:flex;gap:6px;padding:0 16px;margin-bottom:14px;overflow-x:auto;}
+.adm-tab-row::-webkit-scrollbar{display:none;}
+.adm-t{padding:7px 14px;border-radius:9px;border:1px solid var(--b1);background:transparent;color:var(--muted2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.adm-t.active{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.25);color:var(--gold);}
+.adm-user{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.025);cursor:pointer;transition:background .12s;}
+.adm-user:last-child{border-bottom:none;}
+.adm-user:active{background:rgba(255,255,255,.02);}
+.adm-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;}
+.adm-wd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.025);}
+.adm-wd:last-child{border-bottom:none;}
+.adm-wd-info{flex:1;}
+.adm-wd-name{font-weight:600;font-size:13px;}
+.adm-wd-method{font-size:11px;color:var(--muted2);margin-top:1px;}
+.adm-wd-time{font-size:10px;color:#FF8C00;margin-top:2px;}
+.adm-wd-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--gold);margin-right:8px;flex-shrink:0;}
+.adm-approve{padding:6px 10px;border-radius:8px;border:none;background:rgba(0,212,161,.1);color:var(--green);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.adm-approve:active{background:rgba(0,212,161,.2);}
+.adm-reject{padding:6px 10px;border-radius:8px;border:none;background:rgba(255,77,106,.1);color:var(--red);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.adm-reject:active{background:rgba(255,77,106,.2);}
+
+/* ── CHATBOT ── */
+.chat-wrap{display:flex;flex-direction:column;height:100%;}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.msg{max-width:82%;animation:msgIn .3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-bot{align-self:flex-start;}
+.msg-user{align-self:flex-end;}
+.msg-bubble{padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.55;}
+.msg-bot .msg-bubble{background:var(--s2);border:1px solid var(--b1);border-bottom-left-radius:4px;}
+.msg-user .msg-bubble{background:linear-gradient(135deg,var(--gold),#c99d1a);color:#06040a;border-bottom-right-radius:4px;font-weight:500;}
+.msg-time{font-size:10px;color:var(--muted2);margin-top:4px;padding:0 2px;}
+.msg-user .msg-time{text-align:right;}
+.bot-av{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:900;font-size:13px;color:#000;flex-shrink:0;align-self:flex-end;}
+.td{width:6px;height:6px;border-radius:50%;background:var(--muted2);animation:td 1.2s infinite;}
+.td:nth-child(2){animation-delay:.2s;}
+.td:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.typing-bbl{background:var(--s2);border:1px solid var(--b1);border-radius:16px;border-bottom-left-radius:4px;padding:12px 16px;display:flex;gap:4px;align-items:center;}
+.chat-sugg{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.chat-sugg::-webkit-scrollbar{display:none;}
+.sugg{padding:8px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--b1);font-size:12px;font-weight:500;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all .15s;flex-shrink:0;}
+.sugg:active{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.2);color:var(--gold);}
+.chat-bar{padding:12px 16px;background:rgba(8,13,28,.9);backdrop-filter:blur(16px);border-top:1px solid var(--b1);display:flex;gap:10px;align-items:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+.chat-bar textarea{flex:1;background:var(--s2);border:1.5px solid var(--b1);border-radius:12px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;resize:none;max-height:100px;min-height:44px;transition:border-color .2s;line-height:1.4;}
+.chat-bar textarea:focus{border-color:rgba(245,200,66,.35);}
+.chat-bar textarea::placeholder{color:var(--muted);}
+.send-btn{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#c99d1a);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:#000;}
+.send-btn:active{transform:scale(.92);}
+
+/* ── KYC MODAL ── */
+.kyc-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;}
+.kyc-overlay.open{display:flex;}
+.kyc-modal{background:var(--s1);border:1px solid var(--b2);border-radius:24px 24px 0 0;padding:0 0 32px;width:100%;max-width:430px;animation:slideUp .35s cubic-bezier(.16,1,.3,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.kyc-body{padding:0 20px;}
+.kyc-result{border-radius:14px;padding:16px;margin-bottom:16px;}
+.kyc-ok{background:rgba(0,212,161,.06);border:1px solid rgba(0,212,161,.2);}
+.kyc-fail{background:rgba(255,77,106,.06);border:1px solid rgba(255,77,106,.15);}
+.kyc-pending{background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.15);}
+
+/* ── SHEETS ── */
+.sh-bg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);pointer-events:none;transition:background .3s;}
+.sh-bg.open{background:rgba(0,0,0,.75);pointer-events:all;backdrop-filter:blur(5px);}
+.sheet{position:absolute;bottom:0;left:0;right:0;background:var(--s1);border-radius:24px 24px 0 0;border-top:1px solid var(--b2);transform:translateY(100%);transition:transform .35s cubic-bezier(.16,1,.3,1);max-height:94vh;overflow-y:auto;padding-bottom:32px;}
+.sh-bg.open .sheet{transform:translateY(0);}
+.sh-handle{width:38px;height:4px;border-radius:2px;background:var(--b2);margin:14px auto 0;}
+.sh-hdr{padding:16px 20px 0;}
+.sh-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+.sh-sub{font-size:13px;color:var(--muted2);margin-top:4px;}
+.sh-body{padding:20px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--tab-h) + 14px);left:50%;transform:translateX(-50%) translateY(14px);z-index:500;opacity:0;background:var(--s2);border:1px solid var(--b2);border-radius:13px;padding:13px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);width:calc(100% - 40px);max-width:380px;transition:all .3s cubic-bezier(.16,1,.3,1);pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Desktop */
+/* ── RESPONSIVE — adapte a tout ekran ── */
+/* Mobile: full screen */
+@media(max-width:430px){
+  .frame{display:contents;}
+  body{max-width:100%;}
+}
+/* Tablet portrait (431px–768px): centered, max 480px */
+@media(min-width:431px) and (max-width:768px){
+  body{background:var(--bg);max-width:100%;display:flex;justify-content:center;min-height:100vh;}
+  .frame{width:100%;max-width:480px;min-height:100vh;position:relative;}
+  .tabbar,.page{max-width:480px;}
+  .kyc-modal{max-width:480px;}
+}
+/* Tablet landscape + desktop (769px+): phone frame centered */
+@media(min-width:769px){
+  body{background:#010208;max-width:100%;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  .frame{width:390px;height:844px;border-radius:46px;overflow:hidden;border:1px solid rgba(255,255,255,.07);box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04);background:var(--bg);position:relative;flex-shrink:0;}
+  .tabbar,.page{max-width:390px;}
+  .kyc-modal{max-width:390px;}
+}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fu .4s ease both;}
+.fu1{animation-delay:.06s;}
+.fu2{animation-delay:.12s;}
+</style>
+</head>
+<body>
+<div class="amb"></div>
+<div class="frame">
+
+<!-- ════ HOME ════ -->
+<div class="page active" id="pg-home">
+  <header class="hdr">
+    <div class="hdr-logo"><div class="hdr-mark">A</div>Ayi<em>Pay</em></div>
+    <div class="hdr-r">
+      <div class="hdr-btn" onclick="openSheet('sh-notif')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="ndot"></div>
+      </div>
+      <div class="hdr-btn" onclick="goPage('pg-profile')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="bal-hero fu">
+      <div class="bh-lbl">Balans Total</div>
+      <div class="bh-amt">$1,247.50</div>
+      <div class="bh-htg">≈ 185,253 HTG</div>
+      <div class="bh-chg"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 2l4 6H1z" fill="currentColor"/></svg>+$23.40 (1.9%) jodi a</div>
+    </div>
+
+    <!-- QUICK ACTIONS — horizontal row: Resevwa · Achte · Vann · Retire -->
+    <div class="qa-grid fu fu1">
+      <div class="qa-item" onclick="openSheet('sh-deposit')">
+        <div class="qa-ic" style="background:rgba(0,212,161,.08)"><svg width="20" height="20" fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+        <div class="qa-lbl">Resevwa</div>
+      </div>
+      <div class="qa-item" onclick="openBuySheet()">
+        <div class="qa-ic" style="background:rgba(59,142,255,.08)"><svg width="20" height="20" fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></svg></div>
+        <div class="qa-lbl">Achte</div>
+      </div>
+      <div class="qa-item" onclick="goToExchange('sell')">
+        <div class="qa-ic" style="background:rgba(255,77,106,.06)"><svg width="20" height="20" fill="none" stroke="var(--red)" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="qa-lbl">Vann</div>
+      </div>
+      <div class="qa-item" onclick="openSheet('sh-withdraw')">
+        <div class="qa-ic" style="background:rgba(139,92,246,.08)"><svg width="20" height="20" fill="none" stroke="var(--purple)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+        <div class="qa-lbl">Retire</div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap fu fu1"><div class="ticker" id="ticker-el"></div></div>
+    <div class="sec-lbl fu fu1">Mache <em>Rapide</em></div>
+    <div class="card" style="margin:0 16px 24px" id="home-market"></div>
+    <div class="sec-lbl fu fu2">Dènye <em>Tranzaksyon</em></div>
+    <div class="card" style="margin:0 16px" id="tx-home"></div>
+  </div>
+</div>
+
+<!-- ════ MARCHÉ ════ -->
+<div class="page" id="pg-market">
+  <header class="hdr">
+    <div class="hdr-logo"><div class="hdr-mark">A</div>Ayi<em>Pay</em></div>
+    <div class="hdr-r">
+      <div class="hdr-btn" onclick="goPage('pg-profile')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="mkt-header">
+      <div class="mkt-header-title">Mache Crypto</div>
+      <div class="mkt-header-sub">Prix an tan reyèl · <span id="mkt-update" style="color:var(--green)">Aktyalize 5s</span></div>
+    </div>
+    <!-- Live mini chart (simulated) -->
+    <div style="margin:0 16px 16px;background:var(--s1);border:1px solid var(--b1);border-radius:18px;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--gold)">Bitcoin (BTC)</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-1px" id="btc-live-price">$94,280</div>
+        </div>
+        <div style="text-align:right">
+          <div class="pill pill-g" id="btc-live-change">▲ +2.4%</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:4px">Dènye 24h</div>
+        </div>
+      </div>
+      <!-- Simple SVG sparkline -->
+      <svg viewBox="0 0 300 60" style="width:100%;height:60px;overflow:visible">
+        <defs><linearGradient id="chartG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00D4A1" stop-opacity=".3"/><stop offset="100%" stop-color="#00D4A1" stop-opacity="0"/></linearGradient></defs>
+        <path id="chart-path" fill="url(#chartG)" stroke="var(--green)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- Filter -->
+    <div class="mkt-filter">
+      <button class="mft active" onclick="mktFilter(this,'all')">Tout</button>
+      <button class="mft" onclick="mktFilter(this,'stable')">Stablecoins</button>
+      <button class="mft" onclick="mktFilter(this,'defi')">DeFi</button>
+      <button class="mft" onclick="mktFilter(this,'layer1')">Layer 1</button>
+    </div>
+    <div class="card" style="margin:0 16px" id="full-market"></div>
+  </div>
+</div>
+
+<!-- ════ EXCHANGE ════ -->
+<div class="page" id="pg-exchange">
+  <header class="hdr">
+    <div class="hdr-btn" onclick="goBack()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="hdr-title">Echanj</div>
+    <div class="hdr-btn" onclick="toast('Taux','1 USDT = 148.50 HTG · Frais: 3.5%')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg></div>
+  </header>
+  <div class="scroll">
+    <div class="ex-card">
+      <div class="ex-tabs">
+        <button class="ex-tab buy" id="et-buy" onclick="setExTab('buy')">Achte</button>
+        <button class="ex-tab" id="et-sell" onclick="setExTab('sell')">Vann</button>
+        <button class="ex-tab" id="et-conv" onclick="setExTab('conv')">Konvèti</button>
+      </div>
+      <div class="ex-field">
+        <div class="ex-lbl">Ou voye</div>
+        <div class="ex-row">
+          <input type="number" inputmode="decimal" placeholder="0.00" id="ex-in" oninput="calcEx()">
+          <div class="cur-btn" onclick="openSheet('sh-coins')">
+            <div class="cur-ic" style="background:#26A17B22;color:#26A17B">₮</div>
+            <div class="cur-nm" id="ex-sel">USDT</div>
+            <span style="font-size:10px;color:var(--muted2)">▾</span>
+          </div>
+        </div>
+      </div>
+      <div class="swap-row"><div class="swap-inner" onclick="swapEx()">⇅</div></div>
+      <div class="ex-field">
+        <div class="ex-lbl">Ou resevwa</div>
+        <div class="ex-row">
+          <input type="number" placeholder="0.00" id="ex-out" readonly style="opacity:.65">
+          <div class="cur-btn">
+            <div class="cur-ic" style="background:rgba(0,48,135,.3);color:#7ab0ff;font-size:9px;font-weight:900">HTG</div>
+            <div class="cur-nm">HTG</div>
+          </div>
+        </div>
+      </div>
+      <div class="rate-strip"><span>1 USDT = <span class="rate-val">148.50 HTG</span></span><span style="color:var(--muted2)">Frais: <span style="color:var(--red)">3.5%</span></span></div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px">Metòd Peman</div>
+        <div class="pay-methods">
+          <div class="pay-opt sel" onclick="selPay(this)">MonCash</div>
+          <div class="pay-opt" onclick="selPay(this)">Virement</div>
+          <div class="pay-opt" onclick="selPay(this)">Cash</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="doExchange()">Konfime Echanj</button>
+    </div>
+    <div class="sec-lbl" style="margin-top:6px">Istorik <em>Òd</em></div>
+    <div class="card" style="margin:0 16px" id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ════ WALLET ════ -->
+<div class="page" id="pg-wallet">
+  <header class="hdr">
+    <div class="hdr-logo"><div class="hdr-mark">A</div>Wallet</div>
+    <div class="hdr-r">
+      <div class="hdr-btn" onclick="openSheet('sh-deposit')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+    </div>
+  </header>
+  <div class="scroll">
+    <div class="wal-hero">
+      <div class="wh-lbl">Balans Total</div>
+      <div class="wh-amt">$1,247.50</div>
+      <div class="wh-sub">≈ 185,253 HTG</div>
+      <!-- 5 action buttons in wallet -->
+      <div class="wh-btns">
+        <button class="wh-btn wh-rcv" onclick="openSheet('sh-deposit')">Resevwa</button>
+        <button class="wh-btn wh-snd" onclick="openSheet('sh-send')">Voye</button>
+        <button class="wh-btn wh-sld" onclick="goToExchange('sell')">Vann</button>
+        <button class="wh-btn wh-wd" onclick="openSheet('sh-withdraw')">Retire</button>
+        <button class="wh-btn wh-swp" onclick="goPage('pg-exchange')">Echanj</button>
+      </div>
+    </div>
+    <div class="sec-lbl" style="margin-top:20px">Aktif <em>Ou</em></div>
+    <div class="card" style="margin:0 16px 22px" id="tokens-list"></div>
+    <div class="sec-lbl">Mouvman <em>Resan</em></div>
+    <div class="card" style="margin:0 16px" id="tx-wallet"></div>
+  </div>
+</div>
+
+<!-- ════ PROFILE ════ -->
+<div class="page" id="pg-profile">
+  <header class="hdr">
+    <div class="hdr-btn" onclick="goBack()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="hdr-title">Pwofil</div>
+    <div class="hdr-btn" onclick="toast('Edit','Fonksyon edit ap vini.')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+  </header>
+  <div class="scroll">
+    <div class="prof-hero">
+      <div class="prof-av">JP</div>
+      <div class="prof-name">Jean-Baptiste Pierre</div>
+      <div class="prof-email">jean.baptiste@gmail.com</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.18);border-radius:8px;padding:5px 14px;font-family:monospace;font-size:14px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:12px">
+        ID&nbsp;<span id="prof-uid">—</span>
+      </div>
+      <div class="prof-pills">
+        <span class="pill pill-g">KYC Verifye</span>
+        <span class="pill pill-au">VIP</span>
+        <span class="pill" style="background:rgba(139,92,246,.1);color:var(--purple)">Parèn Aktif</span>
+      </div>
+    </div>
+    <div class="card" style="margin:0 16px 12px">
+      <div class="set-lbl">Kont</div>
+      <div class="set-item" onclick="toast('Pwofil','Edite enfòmasyon pèsonèl ou.')">
+        <div class="set-ic" style="background:rgba(59,142,255,.08)"><svg width="17" height="17" fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+        <div class="set-title">Enfòmasyon Pèsonèl</div><div class="set-arr">›</div>
+      </div>
+      <div class="set-item" onclick="openKYC()">
+        <div class="set-ic" style="background:rgba(0,212,161,.08)"><svg width="17" height="17" fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 10h-4m4 4h-8M8 10H6"/></svg></div>
+        <div class="set-title">KYC / Identite</div>
+        <div class="set-val"><span class="pill pill-g" style="font-size:10px">Apwouve</span></div><div class="set-arr">›</div>
+      </div>
+      <div class="set-item" onclick="toast('MonCash','+509 3847 2910 — Lye')">
+        <div class="set-ic" style="background:rgba(255,123,44,.08)"><svg width="17" height="17" fill="none" stroke="#FF7B2C" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="set-title">MonCash Lye</div><div class="set-val">+509 38** ****</div><div class="set-arr">›</div>
+      </div>
+      <div class="set-item" onclick="goPage('pg-ref')">
+        <div class="set-ic" style="background:rgba(139,92,246,.08)"><svg width="17" height="17" fill="none" stroke="var(--purple)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="set-title">Parrainage & Bonus</div>
+        <div class="set-val"><span class="pill pill-au" style="font-size:10px">47 USDT</span></div><div class="set-arr">›</div>
+      </div>
+    </div>
+    <div class="card" style="margin:0 16px 12px">
+      <div class="set-lbl">Sekirite</div>
+      <div class="set-item" onclick="toast('Modpas','Chanje modpas ou.')">
+        <div class="set-ic" style="background:rgba(255,77,106,.08)"><svg width="17" height="17" fill="none" stroke="var(--red)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="set-title">Chanje Modpas</div><div class="set-arr">›</div>
+      </div>
+      <div class="set-item">
+        <div class="set-ic" style="background:rgba(245,200,66,.08)"><svg width="17" height="17" fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="set-title">Otantifikasyon 2 Etap</div>
+        <div class="toggle on" id="tog-2fa" onclick="togEl('tog-2fa')"></div>
+      </div>
+    </div>
+    <div class="card" style="margin:0 16px 12px">
+      <div class="set-lbl">Administrasyon</div>
+      <div class="set-item" onclick="goPage('pg-admin')" style="background:rgba(245,200,66,.02)">
+        <div class="set-ic" style="background:rgba(245,200,66,.1)"><svg width="17" height="17" fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        <div class="set-title" style="color:var(--gold);font-weight:700">Dashboard Admin</div>
+        <span class="pill pill-au" style="font-size:10px;margin-right:6px">ADMIN</span>
+        <div class="set-arr" style="color:var(--gold)">›</div>
+      </div>
+    </div>
+    <div class="card" style="margin:0 16px 12px">
+      <div class="set-lbl">Sipò</div>
+      <div class="set-item" onclick="goPage('pg-chat')">
+        <div class="set-ic" style="background:rgba(139,92,246,.08)"><svg width="17" height="17" fill="none" stroke="var(--purple)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="set-title">Chat ak AyiBot</div><div class="set-arr">›</div>
+      </div>
+    </div>
+    <div style="margin:0 16px 32px">
+      <button class="btn btn-red" style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px" onclick="toast('Dekonekte','Ou ap dekonekte...')">Dekonekte</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ REFERRAL ════ -->
+<div class="page" id="pg-ref">
+  <header class="hdr">
+    <div class="hdr-btn" onclick="goBack()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="hdr-title">Parrainage</div>
+    <div class="hdr-btn" onclick="toast('Règ','Chak zanmi ki fè $100+ = +10 USDT pou ou!')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg></div>
+  </header>
+  <div class="scroll">
+    <div class="ref-hero">
+      <div style="font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px">Total Gagné</div>
+      <div class="rh-amt">47</div>
+      <div class="rh-unit">USDT</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:18px">Envite zanmi ou — li fè <strong style="color:var(--gold)">$100+</strong> — ou resevwa <strong style="color:var(--gold)">10 USDT</strong> otomatikman.</div>
+      <button class="btn btn-gold" onclick="toast('Retrait','47 USDT ap voye — maks 10 min.')" style="padding:13px">Retire Bonus Mwen</button>
+    </div>
+    <div class="ref-stats">
+      <div class="rs-card"><div class="rs-val" style="color:var(--green)">6</div><div class="rs-lbl">Moun Envite</div></div>
+      <div class="rs-card"><div class="rs-val" style="color:var(--blue)">4</div><div class="rs-lbl">Kalifikye</div></div>
+      <div class="rs-card"><div class="rs-val" style="color:var(--gold)">47</div><div class="rs-lbl">USDT Gagné</div></div>
+    </div>
+    <div style="margin:0 16px 20px;background:var(--s1);border:1px solid rgba(245,200,66,.12);border-radius:18px;padding:18px">
+      <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Lyen Envitasyon Ou</div>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--b1);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+        <div style="flex:1;font-family:monospace;font-size:12px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ayipay.ht/join?ref=JEAN2847</div>
+        <button onclick="copyRef()" style="padding:7px 13px;border-radius:8px;border:none;background:rgba(245,200,66,.1);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Kopye</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div onclick="shareWA()" style="flex:1;padding:10px;border-radius:10px;background:var(--s2);border:1px solid var(--b1);font-size:12px;font-weight:600;color:var(--muted2);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif">WhatsApp</div>
+        <div onclick="shareSMS()" style="flex:1;padding:10px;border-radius:10px;background:var(--s2);border:1px solid var(--b1);font-size:12px;font-weight:600;color:var(--muted2);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif">SMS</div>
+        <div onclick="shareGen()" style="flex:1;padding:10px;border-radius:10px;background:var(--s2);border:1px solid var(--b1);font-size:12px;font-weight:600;color:var(--muted2);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif">Pataje</div>
+      </div>
+    </div>
+    <div class="sec-lbl">Moun <em>Ou Envite</em></div>
+    <div class="card" style="margin:0 16px" id="ref-list"></div>
+  </div>
+</div>
+
+<!-- ════ ADMIN ════ -->
+<div class="page" id="pg-admin">
+  <header class="hdr">
+    <div class="hdr-btn" onclick="goBack()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="hdr-title">Admin</div>
+    <div class="hdr-btn" onclick="exportCSV()"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+  </header>
+  <div class="scroll">
+    <!-- KPIs -->
+    <div class="adm-kpi-grid">
+      <div class="adm-kpi ak-gold"><div class="adm-kpi-val" style="color:var(--gold)" id="a-vol">$0</div><div class="adm-kpi-lbl">Volume Jodi a</div><div class="adm-kpi-d">▲ 18.4%</div></div>
+      <div class="adm-kpi ak-green"><div class="adm-kpi-val" style="color:var(--green)" id="a-usr">0</div><div class="adm-kpi-lbl">Total Itilizatè</div><div class="adm-kpi-d">+12 jodi a</div></div>
+      <div class="adm-kpi ak-blue"><div class="adm-kpi-val" style="color:var(--blue)" id="a-txs">0</div><div class="adm-kpi-lbl">Tranzaksyon</div><div class="adm-kpi-d">▲ 24.1%</div></div>
+      <div class="adm-kpi ak-purple"><div class="adm-kpi-val" style="color:var(--purple)" id="a-rev">$0</div><div class="adm-kpi-lbl">Revni</div><div class="adm-kpi-d">▲ 31.2%</div></div>
+    </div>
+
+    <!-- Alert badge kòmand an atant -->
+    <div class="adm-alert adm-warn" style="margin-top:12px" id="adm-alert-bar">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span id="adm-alert-txt">Pa gen kòmand an atant</span>
+    </div>
+
+    <!-- TABS -->
+    <div class="adm-tab-row" style="margin-top:14px">
+      <button class="adm-t active" id="adm-tab-orders"  onclick="admMainTab(this,'orders')">📋 Kòmand</button>
+      <button class="adm-t"        id="adm-tab-history" onclick="admMainTab(this,'history')">✅ Istorik</button>
+      <button class="adm-t"        id="adm-tab-users"   onclick="admMainTab(this,'users')">👤 Itilizatè</button>
+      <button class="adm-t"        id="adm-tab-kyc"     onclick="admMainTab(this,'kyc')">🪪 KYC</button>
+    </div>
+
+    <!-- KÒMAND AN ATANT -->
+    <div id="adm-panel-orders">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:12px;margin-top:16px">
+        <div class="sec-lbl" style="padding:0;margin:0">Kòmand <em>an Atant</em></div>
+        <span class="pill pill-r" id="orders-badge">0</span>
+      </div>
+      <!-- Filter by type -->
+      <div style="display:flex;gap:6px;padding:0 16px;margin-bottom:14px;overflow-x:auto">
+        <button class="adm-t active" id="of-all"     onclick="filterOrders(this,'all')">Tout</button>
+        <button class="adm-t"        id="of-buy"     onclick="filterOrders(this,'buy')">Achte</button>
+        <button class="adm-t"        id="of-sell"    onclick="filterOrders(this,'sell')">Vann</button>
+        <button class="adm-t"        id="of-wd-mc"   onclick="filterOrders(this,'wd-mc')">Retrait MonCash</button>
+        <button class="adm-t"        id="of-wd-bk"   onclick="filterOrders(this,'wd-bk')">Virement</button>
+      </div>
+      <div id="orders-list-el" style="display:flex;flex-direction:column;gap:12px;padding:0 16px"></div>
+      <div id="orders-empty" style="display:none;padding:40px 20px;text-align:center;color:var(--muted2);font-size:13px">Pa gen kòmand an atant</div>
+    </div>
+
+    <!-- ISTORIK -->
+    <div id="adm-panel-history" style="display:none">
+      <div style="padding:0 20px;margin:16px 0 12px" class="sec-lbl">Istorik <em>Konplè</em></div>
+      <div id="history-list-el" style="display:flex;flex-direction:column;gap:10px;padding:0 16px"></div>
+      <div id="history-empty" style="display:none;padding:40px 20px;text-align:center;color:var(--muted2);font-size:13px">Pa gen istorik ankò</div>
+    </div>
+
+    <!-- ITILIZATÈ -->
+    <div id="adm-panel-users" style="display:none">
+      <div class="adm-tab-row" style="margin-top:16px">
+        <button class="adm-t active" onclick="admTab(this,'all')">Tout</button>
+        <button class="adm-t" onclick="admTab(this,'verified')">Verifye</button>
+        <button class="adm-t" onclick="admTab(this,'pending')">An Atant</button>
+        <button class="adm-t" onclick="admTab(this,'suspended')">Suspann</button>
+      </div>
+      <div class="sec-lbl" style="margin-top:14px">Itilizatè <em>Resan</em></div>
+      <div class="card" style="margin:0 16px 20px" id="adm-usr-list"></div>
+    </div>
+
+    <!-- KYC -->
+    <div id="adm-panel-kyc" style="display:none">
+      <div class="sec-lbl" style="margin-top:16px">KYC <em>Nouvo</em></div>
+      <div class="card" style="margin:0 16px 20px" id="adm-kyc-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ CHATBOT ════ -->
+<div class="page" id="pg-chat">
+  <header class="hdr">
+    <div class="hdr-btn" onclick="goBack()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:900;font-size:13px;color:#000">A</div>
+      <div><div class="hdr-title" style="font-size:15px">AyiBot</div><div style="font-size:10px;color:var(--green);font-weight:600">En ligne</div></div>
+    </div>
+    <div class="hdr-btn" onclick="clearChat()"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div>
+  </header>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg msg-bot"><div style="display:flex;align-items:flex-end;gap:8px"><div class="bot-av">A</div><div><div class="msg-bubble">Bonjou! Mwen se AyiBot. Kijan mwen ka ede ou jodi a?</div><div class="msg-time">Kounye a</div></div></div></div>
+    </div>
+    <div class="chat-sugg" id="chat-sugg">
+      <div class="sugg" onclick="sendSugg(this)">Koman achte USDT?</div>
+      <div class="sugg" onclick="sendSugg(this)">Koman vann Bitcoin mwen?</div>
+      <div class="sugg" onclick="sendSugg(this)">Ki frais konvèsyon?</div>
+      <div class="sugg" onclick="sendSugg(this)">Retrait MonCash pran konbyen?</div>
+      <div class="sugg" onclick="sendSugg(this)">Koman depoze SOL?</div>
+    </div>
+    <div class="chat-bar">
+      <textarea id="chat-inp" placeholder="Ekri mesaj ou..." rows="1" oninput="autoResize(this)" onkeydown="chatKey(event)"></textarea>
+      <button class="send-btn" onclick="sendChat()"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TAB BAR — 3 TABS ════ -->
+<nav class="tabbar">
+  <div class="tab active" id="tab-home" onclick="goTab('home')">
+    <div class="tab-ic"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="tab-lbl">Dakèy</div>
+  </div>
+  <div class="tab" id="tab-market" onclick="goTab('market')">
+    <div class="tab-ic"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div class="tab-lbl">Mache</div>
+  </div>
+  <div class="tab-cta" onclick="goPage('pg-exchange')">
+    <div class="tab-cta-btn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+  </div>
+  <div class="tab" id="tab-wallet" onclick="goTab('wallet')">
+    <div class="tab-ic"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></div>
+    <div class="tab-lbl">Wallet</div>
+  </div>
+</nav>
+
+<!-- ════ SHEETS ════ -->
+
+<!-- DEPOSIT — 6 coins only, no provider name -->
+<div class="sh-bg" id="sh-deposit" onclick="shOut(event,'sh-deposit')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr"><div class="sh-title">Resevwa Crypto</div><div class="sh-sub">Chwazi monnaie ou vle resevwa</div></div>
+    <div class="sh-body">
+      <div class="dep-coin-grid" id="dep-coin-grid"></div>
+      <div id="dep-detail" style="display:none">
+        <div style="text-align:center;margin-bottom:16px">
+          <div class="dep-qr-wrap"><canvas id="dep-qr" width="128" height="128"></canvas></div>
+        </div>
+        <div class="dep-addr-box">
+          <div class="dep-addr-lbl" id="dep-lbl">Adrès USDT (TRC-20)</div>
+          <div class="dep-addr-txt" id="dep-addr">—</div>
+        </div>
+        <button class="dep-copy-btn" onclick="copyDep()">Kopye Adrès</button>
+        <div style="background:rgba(255,77,106,.05);border:1px solid rgba(255,77,106,.12);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted2);line-height:1.5;margin-top:12px" id="dep-warn">
+          Voye sèlman <strong id="dep-warn-coin" style="color:var(--text)">USDT TRC-20</strong> nan adrès sa a.
+        </div>
+        <button class="btn btn-ghost" style="margin-top:12px" onclick="closeSheet('sh-deposit')">Fèmen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEND -->
+<div class="sh-bg" id="sh-send" onclick="shOut(event,'sh-send')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr"><div class="sh-title">Voye Crypto</div><div class="sh-sub">Balans: <strong style="color:var(--gold)">1,247.50 USDT</strong></div></div>
+    <div class="sh-body">
+      <div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Adrès Destinatè</div>
+        <div class="inp-wrap"><input type="text" placeholder="Adrès crypto destinatè..." id="snd-addr"></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Montan</div>
+        <div class="inp-wrap"><input type="number" inputmode="decimal" placeholder="0.00" id="snd-amt" oninput="document.getElementById('snd-total').textContent=(parseFloat(this.value)||0).toFixed(2)+' USDT'"></div>
+      </div>
+      <div style="background:var(--s2);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--b1);margin-bottom:6px"><span style="color:var(--muted2)">Frais réseau</span><span style="color:var(--muted2)">Estimé automatikman</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>Total</span><span id="snd-total" style="color:var(--gold)">0.00 USDT</span></div>
+      </div>
+      <button class="btn btn-red" style="margin-bottom:10px" onclick="doSend()">Konfime Voye</button>
+      <button class="btn btn-ghost" onclick="closeSheet('sh-send')">Anile</button>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAW — FULL FLOW -->
+<div class="sh-bg" id="sh-withdraw" onclick="shOut(event,'sh-withdraw')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr">
+      <div class="sh-title" id="wd-sh-title">Retire Fon</div>
+      <div class="sh-sub" id="wd-sh-sub">Chwazi metòd retrait ou</div>
+    </div>
+    <div class="sh-body">
+
+      <!-- ETAP 0: Chwazi metòd -->
+      <div id="wd-step-0">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div id="wdm-mc" onclick="selWdMethod('mc')" style="background:var(--s2);border:1.5px solid rgba(245,200,66,.35);border-radius:14px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;text-align:center">
+            <div style="width:44px;height:44px;border-radius:13px;background:rgba(255,107,0,.1);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" fill="none" stroke="#FF6B00" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+            <div style="font-weight:700;font-size:13px;color:var(--gold)">MonCash</div>
+            <div style="font-size:11px;color:var(--muted2)">10–30 minit</div>
+          </div>
+          <div id="wdm-bk" onclick="selWdMethod('bk')" style="background:var(--s2);border:1.5px solid var(--b1);border-radius:14px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;text-align:center">
+            <div style="width:44px;height:44px;border-radius:13px;background:rgba(59,142,255,.1);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M12 3L3 10h18L12 3z"/></svg></div>
+            <div style="font-weight:700;font-size:13px">Virement</div>
+            <div style="font-size:11px;color:var(--muted2)">30min – 72hr</div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="wdNext(1)" style="margin-bottom:10px">Kontinye</button>
+        <button class="btn btn-ghost" onclick="closeSheet('sh-withdraw')">Anile</button>
+      </div>
+
+      <!-- ETAP 1a: MonCash -->
+      <div id="wd-step-1-mc" style="display:none">
+        <!-- Balans -->
+        <div style="background:linear-gradient(135deg,rgba(245,200,66,.06),rgba(245,200,66,.02));border:1px solid rgba(245,200,66,.15);border-radius:14px;padding:16px;margin-bottom:16px;text-align:center">
+          <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:6px">Balans Disponib</div>
+          <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--gold);letter-spacing:-1px">$1,247.50 USDT</div>
+          <div style="font-size:12px;color:var(--muted2);margin-top:3px">≈ 185,253 HTG</div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Non Konplè sou MonCash</div>
+          <div class="inp-wrap"><input type="text" id="mc-name" placeholder="Jean-Baptiste Pierre"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Nimewo MonCash</div>
+          <div class="inp-wrap"><input type="tel" id="mc-phone" placeholder="+509 XXXX XXXX"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Montan USDT</div>
+          <div class="inp-wrap"><input type="number" inputmode="decimal" id="mc-amount" placeholder="Minimòm: 20 USDT" min="20" oninput="calcWdMC()"></div>
+        </div>
+        <!-- Rezime frais -->
+        <div id="mc-summary" style="display:none;background:var(--bg);border:1px solid var(--b1);border-radius:14px;padding:16px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Ou voye</span><span id="mc-s-send" style="font-weight:700">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Frais platfòm (1.5%)</span><span id="mc-s-fee" style="font-weight:700;color:var(--red)">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Taux (1 USDT)</span><span id="mc-s-rate" style="font-weight:700">148.50 HTG</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px">
+            <span style="font-weight:700;font-size:14px">Ou resevwa</span>
+            <div style="text-align:right">
+              <div id="mc-s-rcv" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--green)">—</div>
+              <div id="mc-s-usd" style="font-size:11px;color:var(--muted2);margin-top:2px">—</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="submitWd('mc')" style="margin-bottom:10px">Konfime Retrait</button>
+        <button class="btn btn-ghost" onclick="wdNext(0)">Retounen</button>
+      </div>
+
+      <!-- ETAP 1b: Virement Bancaire -->
+      <div id="wd-step-1-bk" style="display:none">
+        <!-- Balans -->
+        <div style="background:linear-gradient(135deg,rgba(59,142,255,.06),rgba(59,142,255,.02));border:1px solid rgba(59,142,255,.15);border-radius:14px;padding:16px;margin-bottom:16px;text-align:center">
+          <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:6px">Balans Disponib</div>
+          <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--gold);letter-spacing:-1px">$1,247.50 USDT</div>
+          <div style="font-size:12px;color:var(--muted2);margin-top:3px">≈ 185,253 HTG</div>
+        </div>
+        <!-- Bank -->
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Bank ou</div>
+          <select id="bk-bank" style="width:100%;padding:13px 14px;background:var(--s2);border:1.5px solid var(--b1);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.06)'">
+            <option value="">Chwazi bank ou...</option>
+            <option>BNC — Banque Nationale de Crédit</option>
+            <option>Sogebank</option>
+            <option>BUH — Banque de l'Union Haïtienne</option>
+            <option>Capital Bank</option>
+            <option>Unibank</option>
+            <option>Lafitech</option>
+            <option>BPOPA</option>
+            <option>Citibank Haïti</option>
+            <option>First National Bank</option>
+            <option>MBN Bank</option>
+          </select>
+        </div>
+        <!-- Devise toggle -->
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Devise ou vle resevwa</div>
+          <div style="display:flex;background:var(--bg);border:1px solid var(--b1);border-radius:11px;padding:4px">
+            <button class="wd-cur-btn active" id="cur-htg" onclick="selCurrency('htg')">HTG (Goud)</button>
+            <button class="wd-cur-btn" id="cur-usd" onclick="selCurrency('usd')">USD (Dola)</button>
+          </div>
+        </div>
+        <!-- Montan -->
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Montan USDT</div>
+          <div class="inp-wrap"><input type="number" inputmode="decimal" id="bk-amount" placeholder="Minimòm: 20 USDT" min="20" oninput="calcWdBK()"></div>
+        </div>
+        <!-- Rezime -->
+        <div id="bk-summary" style="display:none;background:var(--bg);border:1px solid var(--b1);border-radius:14px;padding:16px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Ou voye</span><span id="bk-s-send" style="font-weight:700">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Frais (1.5%)</span><span id="bk-s-fee" style="font-weight:700;color:var(--red)">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:var(--muted2)">Taux</span><span id="bk-s-rate" style="font-weight:700">—</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px">
+            <span style="font-weight:700;font-size:14px">Ou resevwa</span>
+            <div style="text-align:right">
+              <div id="bk-s-rcv" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--green)">—</div>
+              <div id="bk-s-equiv" style="font-size:11px;color:var(--muted2);margin-top:2px">—</div>
+            </div>
+          </div>
+        </div>
+        <!-- Enfòmasyon pèsonèl -->
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Non Konplè</div>
+          <div class="inp-wrap"><input type="text" id="bk-name" placeholder="Jean-Baptiste Pierre"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Nimewo Kont</div>
+          <div class="inp-wrap"><input type="text" id="bk-account" placeholder="Nimewo kont bancaire ou..."></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div>
+            <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Peyi</div>
+            <div class="inp-wrap"><input type="text" id="bk-country" value="Haïti"></div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Vil</div>
+            <div class="inp-wrap"><input type="text" id="bk-city" placeholder="Port-au-Prince"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Adres</div>
+          <div class="inp-wrap"><input type="text" id="bk-address" placeholder="Rue, vil, komin..."></div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Nimewo Telefòn</div>
+          <div class="inp-wrap"><input type="tel" id="bk-phone" placeholder="+509 XXXX XXXX"></div>
+        </div>
+        <!-- Note délai -->
+        <div style="background:rgba(255,140,0,.05);border:1px solid rgba(255,140,0,.18);border-radius:12px;padding:14px 15px;font-size:12px;color:#FF9F40;line-height:1.55;margin-bottom:16px">
+          ⏱ Virement bancaire yo pran ant <strong>30 minit jiska 72 èdtan</strong> pou yo konplete, selon bank ou a. Ou pral resevwa yon notifikasyon lè lajan rive.
+        </div>
+        <button class="btn btn-gold" onclick="submitWd('bk')" style="margin-bottom:10px">Konfime Retrait</button>
+        <button class="btn btn-ghost" onclick="wdNext(0)">Retounen</button>
+      </div>
+
+      <!-- ETAP 2: Barre de progression -->
+      <div id="wd-step-2" style="display:none">
+        <div style="text-align:center;margin-bottom:24px">
+          <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px">Retrait Soumèt!</div>
+          <div id="prog-sub" style="font-size:13px;color:var(--muted2);line-height:1.5"></div>
+          <div id="prog-ref" style="display:inline-block;margin-top:10px;font-family:monospace;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.15);border-radius:7px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px"></div>
+        </div>
+        <!-- Timeline -->
+        <div id="prog-timeline" style="position:relative"></div>
+        <button class="btn btn-ghost" style="margin-top:20px" onclick="closeSheet('sh-withdraw');wdReset()">Fèmen</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BUY SHEET — Flow konplè -->
+<div class="sh-bg" id="sh-buy" onclick="shOut(event,'sh-buy')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr">
+      <div class="sh-title" id="buy-sh-title">Achte Crypto</div>
+      <div class="sh-sub" id="buy-sh-sub">Chwazi crypto ou vle achte</div>
+    </div>
+    <div class="sh-body">
+
+      <!-- ETAP 1: Chwazi crypto -->
+      <div id="buy-step-1">
+        <div class="buy-crypto-grid" id="buy-crypto-grid"></div>
+        <button class="btn btn-gold" onclick="buyNext(2)" style="margin-bottom:10px">Kontinye</button>
+        <button class="btn btn-ghost" onclick="closeSheet('sh-buy')">Anile</button>
+      </div>
+
+      <!-- ETAP 2: Montan -->
+      <div id="buy-step-2" style="display:none">
+        <!-- Selected crypto recap -->
+        <div id="buy-selected-recap" style="display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;margin-bottom:16px"></div>
+        <!-- Amount input -->
+        <div style="margin-bottom:6px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Montan HTG ou vle peye</div>
+          <div class="inp-wrap"><input type="number" inputmode="decimal" id="buy-amt-htg" placeholder="Ex: 5,000 HTG" oninput="calcBuyAmt()"></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted2);margin-bottom:16px;padding:0 2px" id="buy-amt-hint">Tape montan an HTG — ou wè konbyen crypto w pral resevwa</div>
+        <!-- Summary -->
+        <div class="buy-summary" id="buy-summary" style="display:none">
+          <div class="buy-sum-row"><span style="color:var(--muted2)">Ou peye</span><span id="bs-pay" style="font-weight:700">—</span></div>
+          <div class="buy-sum-row"><span style="color:var(--muted2)">Frais platfòm (3.5%)</span><span id="bs-fee" style="font-weight:700;color:var(--red)">—</span></div>
+          <div class="buy-sum-row"><span style="color:var(--muted2)">Taux</span><span id="bs-rate" style="font-weight:700">—</span></div>
+          <div class="buy-sum-row" style="padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">
+            <span style="font-weight:700;font-size:14px">Ou resevwa</span>
+            <div style="text-align:right">
+              <div id="bs-rcv" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--green)">—</div>
+            </div>
+          </div>
+        </div>
+        <!-- Payment method -->
+        <div style="margin-bottom:16px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px">Metòd Peman</div>
+          <div style="display:flex;gap:8px">
+            <div class="pay-opt sel" onclick="selPay(this)">MonCash</div>
+            <div class="pay-opt" onclick="selPay(this)">Virement</div>
+            <div class="pay-opt" onclick="selPay(this)">Cash</div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="buyNext(3)" style="margin-bottom:10px">Kontinye</button>
+        <button class="btn btn-ghost" onclick="buyNext(1)">Retounen</button>
+      </div>
+
+      <!-- ETAP 3: Destinasyon -->
+      <div id="buy-step-3" style="display:none">
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;color:var(--text2);font-weight:500;line-height:1.5;margin-bottom:16px">Kote crypto a pral ale aprè ou achte l?</div>
+          <div class="dest-opt sel" id="dest-wallet" onclick="selDest('wallet')">
+            <div class="dest-ic" style="background:rgba(0,212,161,.1)">
+              <svg width="20" height="20" fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+            </div>
+            <div>
+              <div class="dest-lbl">Wallet AyiPay Mwen</div>
+              <div class="dest-sub">Crypto a rive dirèkteman nan kont ou</div>
+            </div>
+          </div>
+          <div class="dest-opt" id="dest-external" onclick="selDest('external')">
+            <div class="dest-ic" style="background:rgba(59,142,255,.1)">
+              <svg width="20" height="20" fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <div>
+              <div class="dest-lbl">Lòt Platfòm / Adrès</div>
+              <div class="dest-sub">Voye sou Binance, Coinbase, etc.</div>
+            </div>
+          </div>
+        </div>
+        <!-- External address input (hidden by default) -->
+        <div id="buy-addr-section" style="display:none;margin-bottom:16px">
+          <div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Adrès <span id="buy-addr-network">Crypto</span></div>
+          <div class="addr-inp-wrap">
+            <div class="inp-wrap" style="padding-right:44px">
+              <input type="text" id="buy-addr-inp" placeholder="Kole adrès la isit..." oninput="validateCryptoAddr()" style="font-family:monospace;font-size:13px">
+            </div>
+            <div class="addr-status" id="addr-status-icon"></div>
+          </div>
+          <div id="addr-feedback" style="font-size:12px;margin-top:8px;padding:0 2px;line-height:1.5"></div>
+          <!-- Warning -->
+          <div style="background:rgba(255,77,106,.05);border:1px solid rgba(255,77,106,.12);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted2);line-height:1.55;margin-top:12px">
+            ⚠️ Verifye adrès la <strong style="color:var(--text)">de fwa</strong> anvan ou konfime. Tranzaksyon crypto pa ka anile aprè yo voye.
+          </div>
+        </div>
+        <button class="btn btn-gold" id="buy-confirm-btn" onclick="submitBuy()" style="margin-bottom:10px">Konfime Achte</button>
+        <button class="btn btn-ghost" onclick="buyNext(2)">Retounen</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- COINS -->
+<div class="sh-bg" id="sh-coins" onclick="shOut(event,'sh-coins')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr"><div class="sh-title">Chwazi Aktif</div><div class="sh-sub">Tout crypto disponib sou AyiPay</div></div>
+    <div class="sh-body" style="padding-top:10px" id="coins-list"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="sh-bg" id="sh-notif" onclick="shOut(event,'sh-notif')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hdr"><div class="sh-title">Notifikasyon</div><div class="sh-sub">3 mesaj ki pa li</div></div>
+    <div class="sh-body">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:rgba(0,212,161,.05);border:1px solid rgba(0,212,161,.12);border-radius:12px;padding:14px 16px"><div style="font-weight:700;font-size:13px">Depozit Resevwa</div><div style="font-size:12px;color:var(--muted2);margin-top:4px">500 USDT rive nan wallet ou</div><div style="font-size:10px;color:var(--muted);margin-top:6px">Il y a 15 minit</div></div>
+        <div style="background:rgba(245,200,66,.04);border:1px solid rgba(245,200,66,.1);border-radius:12px;padding:14px 16px"><div style="font-weight:700;font-size:13px">Bonus Parrainage</div><div style="font-size:12px;color:var(--muted2);margin-top:4px">Marie-Claire fè $100 — +10 USDT kredite</div><div style="font-size:10px;color:var(--muted);margin-top:6px">Il y a 2 èdtan</div></div>
+        <div style="background:rgba(59,142,255,.04);border:1px solid rgba(59,142,255,.1);border-radius:12px;padding:14px 16px"><div style="font-weight:700;font-size:13px">Alèt Pri</div><div style="font-size:12px;color:var(--muted2);margin-top:4px">BTC depase $95,000 — +2.4%</div><div style="font-size:10px;color:var(--muted);margin-top:6px">Il y a 4 èdtan</div></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:16px" onclick="closeSheet('sh-notif')">Fèmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- KYC MODAL -->
+<div class="kyc-overlay" id="kyc-overlay">
+  <div class="kyc-modal">
+    <div class="sh-handle"></div>
+    <div style="padding:16px 20px 0"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800">Verifikasyon Idantite</div><div style="font-size:13px;color:var(--muted2);margin-top:4px;margin-bottom:20px">Obligatwa pou kontinye — pwoteksyon ou.</div></div>
+    <div style="display:flex;gap:8px;padding:0 20px 16px">
+      <div style="flex:1;height:3px;border-radius:2px;background:var(--gold)" id="ks1"></div>
+      <div style="flex:1;height:3px;border-radius:2px;background:var(--b1)" id="ks2"></div>
+      <div style="flex:1;height:3px;border-radius:2px;background:var(--b1)" id="ks3"></div>
+    </div>
+    <div id="kyc-s1" class="kyc-body">
+      <div style="margin-bottom:14px"><div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Non Konplè (kòm nan ID)</div><div class="inp-wrap"><input type="text" placeholder="Jean-Baptiste Pierre" id="kyc-name"></div></div>
+      <div style="margin-bottom:14px"><div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Dat Nesans</div><div class="inp-wrap"><input type="date" id="kyc-dob" style="color:var(--text)"></div></div>
+      <div style="margin-bottom:14px"><div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Nimewo ID</div><div class="inp-wrap"><input type="text" placeholder="A12345678" id="kyc-idnum" style="text-transform:uppercase"></div></div>
+      <div style="margin-bottom:20px"><div style="font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px">Tip Dokiman</div><div style="display:flex;gap:8px"><div class="pay-opt sel" onclick="selKYCDoc('cin',this)">CIN</div><div class="pay-opt" onclick="selKYCDoc('pass',this)">Pasepò</div><div class="pay-opt" onclick="selKYCDoc('perm',this)">Pèmi</div></div></div>
+      <button class="btn btn-gold" onclick="kycNext(1)">Kontinye</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="closeKYC()">Anile</button>
+    </div>
+    <div id="kyc-s2" class="kyc-body" style="display:none">
+      <div style="background:var(--s2);border:1.5px dashed var(--b2);border-radius:14px;padding:28px;text-align:center;margin-bottom:16px;cursor:pointer" onclick="document.getElementById('kyc-file').click()">
+        <svg width="32" height="32" fill="none" stroke="var(--muted2)" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px;display:block"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">Pran foto ID ou</div>
+        <div style="font-size:12px;color:var(--muted2)">Klike pou chwazi imaj</div>
+        <input type="file" id="kyc-file" accept="image/*" capture="environment" style="display:none" onchange="kycFileChosen(this)">
+      </div>
+      <div id="kyc-prev-wrap" style="display:none;margin-bottom:16px"><img id="kyc-prev" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
+      <button class="btn btn-blue" id="kyc-ai-btn" style="display:none;margin-bottom:10px" onclick="runKYC()">Verifye Imedyatman</button>
+      <button class="btn btn-ghost" onclick="kycGo(1)">Retounen</button>
+    </div>
+    <div id="kyc-s3" class="kyc-body" style="display:none">
+      <div id="kyc-res-box" class="kyc-result kyc-pending">
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px" id="kyc-res-title">AI ap verifye...</div>
+        <div style="font-size:13px;color:var(--muted2)" id="kyc-res-desc">Analiz dokiman — 5-10 sèkond.</div>
+      </div>
+      <div id="kyc-res-items"></div>
+      <button class="btn btn-gold" id="kyc-ok-btn" style="display:none" onclick="kycDone()">Kontinye</button>
+      <button class="btn btn-ghost" id="kyc-retry-btn" style="display:none;margin-top:10px" onclick="kycGo(2)">Eseye Ankò</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast-el">
+  <div id="t-ti" style="font-weight:700;font-size:13px"></div>
+  <div id="t-ms" style="font-size:12px;color:var(--muted2);margin-top:1px"></div>
+</div>
+
+</div><!-- /frame -->
+
+<script>
+// ══ DATA ═══════════════════════════════════════
+const HTG = 148.5;
+
+const ALL_COINS = [
+  {sym:'BTC', name:'Bitcoin',     price:94280,  ch:+2.4,  color:'#F7931A',icon:'₿',net:'Bitcoin',  tag:['layer1'],cap:'$1.8T'},
+  {sym:'ETH', name:'Ethereum',    price:3512,   ch:+1.8,  color:'#627EEA',icon:'E',net:'ERC-20',   tag:['layer1','defi'],cap:'$422B'},
+  {sym:'USDT',name:'Tether',      price:1.00,   ch:+0.01, color:'#26A17B',icon:'₮',net:'TRC-20',   tag:['stable'],cap:'$114B'},
+  {sym:'USDC',name:'USD Coin',    price:1.00,   ch:+0.02, color:'#2775CA',icon:'$',net:'ERC-20',   tag:['stable'],cap:'$43B'},
+  {sym:'SOL', name:'Solana',      price:185.40, ch:-0.9,  color:'#9945FF',icon:'S',net:'Solana',   tag:['layer1'],cap:'$86B'},
+  {sym:'BNB', name:'BNB',         price:612,    ch:+3.1,  color:'#F3BA2F',icon:'B',net:'BEP-20',   tag:['layer1'],cap:'$88B'},
+  {sym:'TRX', name:'TRON',        price:0.108,  ch:+5.2,  color:'#FF0013',icon:'T',net:'TRC-10',   tag:['layer1'],cap:'$9B'},
+  {sym:'MATIC',name:'Polygon',    price:0.87,   ch:+4.1,  color:'#8247E5',icon:'M',net:'Polygon',  tag:['layer1','defi'],cap:'$8B'},
+  {sym:'DOGE',name:'Dogecoin',    price:0.18,   ch:-1.2,  color:'#C2A633',icon:'D',net:'Dogecoin', tag:[],cap:'$26B'},
+  {sym:'LTC', name:'Litecoin',    price:82,     ch:+0.8,  color:'#345D9D',icon:'L',net:'Litecoin', tag:[],cap:'$6B'},
+];
+
+// Only 6 for deposit (Resevwa)
+const DEP_COINS = ['BTC','ETH','USDT','USDC','SOL','TRX'];
+const DEP_NETS  = {BTC:'Bitcoin',ETH:'ERC-20',USDT:'TRC-20',USDC:'ERC-20',SOL:'Solana',TRX:'TRC-10'};
+const DEP_ADDRS = {
+  BTC:  'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+  ETH:  '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+  USDT: 'TXxx1B2c3D4e5F6g7H8i9J0kLmNoPqRsTu',
+  USDC: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+  SOL:  'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
+  TRX:  'TXxx1B2c3D4e5F6g7H8i9J0kLmNoPqRsTu',
+};
+
+const TOKENS = [
+  {sym:'USDT',name:'Tether USDT', net:'TRC-20',bal:1100,  usd:1100,  color:'#26A17B',icon:'₮'},
+  {sym:'USDC',name:'USD Coin',    net:'ERC-20',bal:147.5, usd:147.5, color:'#2775CA',icon:'$'},
+  {sym:'SOL', name:'Solana',      net:'Solana',bal:2.5,   usd:463,   color:'#9945FF',icon:'S'},
+  {sym:'BTC', name:'Bitcoin',     net:'BTC',   bal:0.005, usd:471.4, color:'#F7931A',icon:'₿'},
+  {sym:'TRX', name:'TRON',        net:'TRC-10',bal:50,    usd:5.4,   color:'#FF0013',icon:'T'},
+];
+const TXS = [
+  {t:'Resevwa USDT',    sub:'TRC-20',             amt:'+500 USDT',date:'Jodi a 14:32',plus:true},
+  {t:'Konvèsyon HTG',   sub:'USDT → MonCash',      amt:'-200 USDT',date:'Yè 09:15',   plus:false},
+  {t:'Bonus Parrainage',sub:'Marie-Claire D.',      amt:'+10 USDT', date:'19 Avr',     plus:true},
+  {t:'Voye SOL',        sub:'Solana Network',       amt:'-1.5 SOL', date:'18 Avr',     plus:false},
+];
+const ORDERS = [
+  {type:'Achte',   coin:'USDT',detail:'$200 → 200 USDT',      done:true, date:'Jodi a'},
+  {type:'Vann',    coin:'SOL', detail:'2 SOL → $370',          done:true, date:'Yè'},
+  {type:'Konvèti', coin:'HTG', detail:'100 USDT → 14,850 HTG', done:false,date:'18 Avr'},
+];
+const REFS=[
+  {n:'Marie-Claire D.',q:true, bonus:10,color:'#F5C842'},
+  {n:'Pierre Louis M.',q:true, bonus:10,color:'#3B8EFF'},
+  {n:'Roseline Jean',  q:true, bonus:10,color:'#00D4A1'},
+  {n:'Claude Beauvais',q:true, bonus:10,color:'#8B5CF6'},
+  {n:'Nadège Fleurant',q:false,bonus:0, color:'#FF4D6A'},
+  {n:'Joseph Willy',   q:false,bonus:0, color:'#FF8C00'},
+];
+const ADM_USERS=[
+  {id:'U001',name:'Marie-Claire D.', email:'marie@gmail.com',  bal:1240.50,status:'verified', date:'18 Avr',color:'#F5C842'},
+  {id:'U002',name:'Pierre Louis M.', email:'pierre@yahoo.com', bal:580.00, status:'verified', date:'15 Avr',color:'#3B8EFF'},
+  {id:'U003',name:'Roseline Jean',   email:'rose@hotmail.com', bal:200.00, status:'pending',  date:'12 Avr',color:'#00D4A1'},
+  {id:'U004',name:'Claude Beauvais', email:'claude@gmail.com', bal:3100.75,status:'verified', date:'10 Avr',color:'#8B5CF6'},
+  {id:'U005',name:'Nadège F.',       email:'nadege@gmail.com', bal:45.00,  status:'pending',  date:'08 Avr',color:'#FF4D6A'},
+  {id:'U006',name:'Joseph Willy',    email:'joseph@yahoo.com', bal:0.00,   status:'suspended',date:'05 Avr',color:'#FF8C00'},
+];
+const ADM_WD=[
+  {user:'Marie-Claire D.',method:'MonCash +509 3821 4455',amt:500, age:'2h 14min',color:'#F5C842'},
+  {user:'Claude Beauvais', method:'Virement BNC #****4412',amt:1200,age:'1h 58min',color:'#8B5CF6'},
+  {user:'Pierre Louis M.', method:'MonCash +509 4712 8830',amt:200, age:'45min',   color:'#3B8EFF'},
+  {user:'Roseline Jean',   method:'NatCash +509 3156 2241',amt:80,  age:'22min',   color:'#00D4A1'},
+  {user:'Jean-B. Pierre',  method:'MonCash +509 3847 2910',amt:350, age:'8min',    color:'#F5C842'},
+];
+
+let kycVerified=true, txCount=1, kycDocType='cin', kycData={}, pendingAction=null;
+let selDepCoin=null, chatHistory=[], exSelCoin=ALL_COINS[2];
+
+// ── USER ID ─────────────────────────────────────
+const USER_UID = (() => {
+  let id = sessionStorage.getItem('ayi_uid');
+  if (!id) { id = String(Math.floor(100000 + Math.random() * 900000)); sessionStorage.setItem('ayi_uid', id); }
+  return id;
+})();
+
+// ── WITHDRAW STATE ──────────────────────────────
+let wdMethod = 'mc';
+let wdCurrency = 'htg';
+const HTG_RATE = 148.5;
+const WD_FEE   = 0.015;
+const BAL_USDT = 1247.50;
+
+function selWdMethod(m) {
+  wdMethod = m;
+  const mc = document.getElementById('wdm-mc');
+  const bk = document.getElementById('wdm-bk');
+  if (m === 'mc') {
+    mc.style.borderColor = 'rgba(245,200,66,.35)'; mc.querySelector('div:nth-child(2)').style.color = 'var(--gold)';
+    bk.style.borderColor = 'var(--b1)'; bk.querySelector('div:nth-child(2)').style.color = 'var(--text)';
+  } else {
+    bk.style.borderColor = 'rgba(245,200,66,.35)'; bk.querySelector('div:nth-child(2)').style.color = 'var(--gold)';
+    mc.style.borderColor = 'var(--b1)'; mc.querySelector('div:nth-child(2)').style.color = 'var(--text)';
+  }
+}
+function wdNext(step) {
+  document.getElementById('wd-step-0').style.display    = step === 0 ? 'block' : 'none';
+  document.getElementById('wd-step-1-mc').style.display = (step === 1 && wdMethod === 'mc') ? 'block' : 'none';
+  document.getElementById('wd-step-1-bk').style.display = (step === 1 && wdMethod === 'bk') ? 'block' : 'none';
+  document.getElementById('wd-step-2').style.display    = step === 2 ? 'block' : 'none';
+  document.getElementById('wd-sh-sub').textContent = step === 0 ? 'Chwazi metòd retrait ou' : step === 1 ? (wdMethod === 'mc' ? 'Detay MonCash ou' : 'Detay virement bancaire') : 'Trake retrait ou';
+}
+function calcWdMC() {
+  const amt = parseFloat(document.getElementById('mc-amount').value) || 0;
+  const sum = document.getElementById('mc-summary');
+  if (amt < 20 || amt > BAL_USDT) { sum.style.display = 'none'; return; }
+  sum.style.display = 'block';
+  const fee = amt * WD_FEE, net = amt - fee, htg = net * HTG_RATE;
+  document.getElementById('mc-s-send').textContent = amt.toFixed(2) + ' USDT';
+  document.getElementById('mc-s-fee').textContent  = '-' + fee.toFixed(2) + ' USDT';
+  document.getElementById('mc-s-rate').textContent = HTG_RATE.toFixed(2) + ' HTG';
+  document.getElementById('mc-s-rcv').textContent  = htg.toLocaleString('fr', {maximumFractionDigits:0}) + ' HTG';
+  document.getElementById('mc-s-usd').textContent  = '≈ $' + net.toFixed(2) + ' USD';
+}
+function selCurrency(c) {
+  wdCurrency = c;
+  document.getElementById('cur-htg').classList.toggle('active', c === 'htg');
+  document.getElementById('cur-usd').classList.toggle('active', c === 'usd');
+  calcWdBK();
+}
+function calcWdBK() {
+  const amt = parseFloat(document.getElementById('bk-amount').value) || 0;
+  const sum = document.getElementById('bk-summary');
+  if (amt < 20 || amt > BAL_USDT) { sum.style.display = 'none'; return; }
+  sum.style.display = 'block';
+  const fee = amt * WD_FEE, net = amt - fee;
+  const isUSD = wdCurrency === 'usd';
+  const rcv = isUSD ? net : net * HTG_RATE;
+  const equiv = isUSD ? (net * HTG_RATE).toLocaleString('fr', {maximumFractionDigits:0}) + ' HTG' : '$' + net.toFixed(2) + ' USD';
+  document.getElementById('bk-s-send').textContent = amt.toFixed(2) + ' USDT';
+  document.getElementById('bk-s-fee').textContent  = '-' + fee.toFixed(2) + ' USDT';
+  document.getElementById('bk-s-rate').textContent = isUSD ? '1 USDT = $1.00 USD' : '1 USDT = ' + HTG_RATE + ' HTG';
+  document.getElementById('bk-s-rcv').textContent  = isUSD ? '$' + rcv.toFixed(2) + ' USD' : rcv.toLocaleString('fr', {maximumFractionDigits:0}) + ' HTG';
+  document.getElementById('bk-s-equiv').textContent = '≈ ' + equiv;
+}
+function submitWd(m) {
+  if (m === 'mc') {
+    const name  = document.getElementById('mc-name').value.trim();
+    const phone = document.getElementById('mc-phone').value.trim();
+    const amt   = parseFloat(document.getElementById('mc-amount').value)||0;
+    if (!name)    { toast('Atansyon', 'Antre non konplè ou sou MonCash.'); return; }
+    if (!phone)   { toast('Atansyon', 'Antre nimewo MonCash ou.'); return; }
+    if (amt < 20) { toast('Minimòm', 'Minimòm retrait: 20 USDT.'); return; }
+    const fee = amt * WD_FEE, net = amt - fee, htg = net * HTG_RATE;
+    pushWdMonCash(name, phone, amt, htg, fee);
+  } else {
+    const bank    = document.getElementById('bk-bank').value;
+    const name    = document.getElementById('bk-name').value.trim();
+    const account = document.getElementById('bk-account').value.trim();
+    const amt     = parseFloat(document.getElementById('bk-amount').value)||0;
+    const country = document.getElementById('bk-country').value.trim();
+    const city    = document.getElementById('bk-city').value.trim();
+    const address = document.getElementById('bk-address').value.trim();
+    const phone   = document.getElementById('bk-phone').value.trim();
+    if (!bank)    { toast('Atansyon', 'Chwazi bank ou.'); return; }
+    if (!name)    { toast('Atansyon', 'Antre non konplè ou.'); return; }
+    if (!account) { toast('Atansyon', 'Antre nimewo kont ou.'); return; }
+    if (amt < 20) { toast('Minimòm', 'Minimòm retrait: 20 USDT.'); return; }
+    const fee = amt * WD_FEE, net = amt - fee;
+    const rcv = wdCurrency === 'usd' ? net : net * HTG_RATE;
+    pushWdBank(bank, name, account, country, city, address, phone, amt, rcv, wdCurrency, fee);
+  }
+  wdNext(2);
+  showWdProgress(m);
+}
+function showWdProgress(m) {
+  const isMC = m === 'mc';
+  const refId = 'WD-' + USER_UID + '-' + Date.now().toString().slice(-4);
+  document.getElementById('prog-ref').textContent = refId;
+  document.getElementById('prog-sub').textContent = isMC
+    ? 'Administratè ap trete retrait MonCash ou a.'
+    : 'Virement bancaire an kous — 30 minit – 72 èdtan.';
+  const steps = isMC ? [
+    { title:'Retrait Soumèt',    sub:'Demann ou resevwa ak siksè.',             status:'done', time:'Kounye a' },
+    { title:'Revizyon Admin',     sub:'Administratè ap verifye enfòmasyon yo.',  status:'act',  time:'5–10 minit' },
+    { title:'Pwosesis MonCash',   sub:'Peman ap voye nan nimewo ou.',            status:'wait', time:'10–20 minit' },
+    { title:'Konfirmasyon Final', sub:'Lajan rive nan MonCash ou.',              status:'wait', time:'Total: 10–30 min' },
+  ] : [
+    { title:'Retrait Soumèt',    sub:'Demann ou resevwa ak siksè.',                    status:'done', time:'Kounye a' },
+    { title:'Revizyon Admin',     sub:'Administratè ap verifye tout enfòmasyon.',       status:'act',  time:'30 min – 2h' },
+    { title:'Transmisyon Bank',   sub:'Virement ap transmèt nan bank ou.',             status:'wait', time:'2h – 24h' },
+    { title:'Konfirmasyon Bank',  sub:'Bank ou ap trete ak kreye virement final.',     status:'wait', time:'24h – 72h' },
+    { title:'Lajan Rive',         sub:'Fon kreye nan kont bancaire ou.',               status:'wait', time:'Total: 30min – 72h' },
+  ];
+  document.getElementById('prog-timeline').innerHTML = steps.map((s, i) => {
+    const dotHTML = s.status === 'done'
+      ? `<svg width="14" height="14" fill="none" stroke="var(--green)" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+      : s.status === 'act'
+      ? `<div style="width:8px;height:8px;border-radius:50%;background:var(--gold)"></div>`
+      : `<div style="width:8px;height:8px;border-radius:50%;background:var(--muted)"></div>`;
+    const titleColor = s.status==='done' ? 'var(--text)' : s.status==='act' ? 'var(--gold)' : 'var(--muted2)';
+    const timeColor  = s.status==='done' ? 'var(--green)' : s.status==='act' ? 'var(--gold)' : 'var(--muted2)';
+    return `<div class="prog-step ${s.status}" style="animation:fu .4s ease ${i*.08}s both">
+      <div class="prog-dot ${s.status}">${dotHTML}</div>
+      <div style="flex:1;padding-top:8px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:3px;color:${titleColor}">${s.title}</div>
+        <div style="font-size:12px;color:var(--muted2);line-height:1.5">${s.sub}</div>
+        <div style="font-size:11px;margin-top:4px;color:${timeColor}">${s.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function wdReset() {
+  wdMethod = 'mc'; wdCurrency = 'htg';
+  wdNext(0);
+  ['mc-name','mc-phone','mc-amount','bk-name','bk-account','bk-phone','bk-address','bk-city'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  const bkb = document.getElementById('bk-bank'); if(bkb) bkb.value = '';
+  document.getElementById('mc-summary').style.display = 'none';
+  document.getElementById('bk-summary').style.display = 'none';
+  document.getElementById('cur-htg').classList.add('active');
+  document.getElementById('cur-usd').classList.remove('active');
+  const mc = document.getElementById('wdm-mc');
+  if(mc) { mc.style.borderColor='rgba(245,200,66,.35)'; mc.querySelector('div:nth-child(2)').style.color='var(--gold)'; }
+  const bk = document.getElementById('wdm-bk');
+  if(bk) { bk.style.borderColor='var(--b1)'; bk.querySelector('div:nth-child(2)').style.color='var(--text)'; }
+}
+
+// ══ ORDERS QUEUE ════════════════════════════════
+// All live orders — shared between user submissions and admin view
+let ORDERS_QUEUE = [];
+let orderFilter = 'all';
+let admMainPanel = 'orders';
+
+function genOrderId(type) {
+  const prefixes = { buy:'ACH', sell:'VAN', 'wd-mc':'MCH', 'wd-bk':'VIR' };
+  return (prefixes[type]||'ORD') + '-' + Date.now().toString().slice(-6);
+}
+
+// Called when user submits a BUY or SELL from exchange
+function pushExchangeOrder(type, coin, amountUsdt, amountHtg, method, payRate, dest, destAddr) {
+  const order = {
+    id:        genOrderId(type),
+    type:      type,
+    coin:      coin,
+    amountUsdt: amountUsdt,
+    amountHtg:  amountHtg,
+    method:    method,
+    payRate:   payRate,
+    dest:      dest     || 'wallet',   // 'wallet' | 'external'
+    destAddr:  destAddr || '',         // adrès si external
+    user:      'Jean-Baptiste Pierre',
+    userUid:   USER_UID,
+    status:    'pending',
+    createdAt: new Date(),
+    completedAt: null,
+  };
+  ORDERS_QUEUE.unshift(order);
+  updateAdminAlert();
+  return order.id;
+}
+
+// Called when user submits a MonCash withdrawal
+function pushWdMonCash(name, phone, amountUsdt, amountHtg, fee) {
+  const order = {
+    id:         genOrderId('wd-mc'),
+    type:       'wd-mc',
+    mcName:     name,
+    mcPhone:    phone,
+    amountUsdt: amountUsdt,
+    fee:        fee,
+    amountHtg:  amountHtg,
+    user:       'Jean-Baptiste Pierre',
+    userUid:    USER_UID,
+    status:     'pending',
+    createdAt:  new Date(),
+    completedAt: null,
+  };
+  ORDERS_QUEUE.unshift(order);
+  updateAdminAlert();
+  return order.id;
+}
+
+// Called when user submits a bank transfer withdrawal
+function pushWdBank(bank, name, account, country, city, address, phone, amountUsdt, amountRcv, currency, fee) {
+  const order = {
+    id:          genOrderId('wd-bk'),
+    type:        'wd-bk',
+    bank:        bank,
+    bkName:      name,
+    bkAccount:   account,
+    bkCountry:   country,
+    bkCity:      city,
+    bkAddress:   address,
+    bkPhone:     phone,
+    amountUsdt:  amountUsdt,
+    fee:         fee,
+    amountRcv:   amountRcv,
+    currency:    currency,
+    user:        'Jean-Baptiste Pierre',
+    userUid:     USER_UID,
+    status:      'pending',
+    createdAt:   new Date(),
+    completedAt: null,
+  };
+  ORDERS_QUEUE.unshift(order);
+  updateAdminAlert();
+  return order.id;
+}
+
+function updateAdminAlert() {
+  const pending = ORDERS_QUEUE.filter(o => o.status === 'pending').length;
+  const txt = document.getElementById('adm-alert-txt');
+  const badge = document.getElementById('orders-badge');
+  if (txt)   txt.textContent = pending > 0 ? `${pending} kòmand an atant — aksyon obligatwa` : 'Pa gen kòmand an atant';
+  if (badge) badge.textContent = pending;
+  const bar = document.getElementById('adm-alert-bar');
+  if (bar) bar.style.background = pending > 0 ? 'rgba(255,140,0,.07)' : 'rgba(0,212,161,.05)';
+}
+
+function admMainTab(btn, panel) {
+  document.querySelectorAll('#adm-tab-orders,#adm-tab-history,#adm-tab-users,#adm-tab-kyc').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  admMainPanel = panel;
+  ['orders','history','users','kyc'].forEach(p => {
+    const el = document.getElementById('adm-panel-' + p);
+    if (el) el.style.display = p === panel ? 'block' : 'none';
+  });
+  if (panel === 'orders')  renderOrdersList();
+  if (panel === 'history') renderHistoryList();
+  if (panel === 'users')   renderAdmUsers('all');
+  if (panel === 'kyc')     renderAdmKYC();
+}
+
+function filterOrders(btn, f) {
+  document.querySelectorAll('#of-all,#of-buy,#of-sell,#of-wd-mc,#of-wd-bk').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  orderFilter = f;
+  renderOrdersList();
+}
+
+function typeLabel(type) {
+  const map = { buy:'Achte', sell:'Vann', 'wd-mc':'Retrait MonCash', 'wd-bk':'Virement Bank' };
+  return map[type] || type;
+}
+function typeBg(type) {
+  const map = { buy:'rgba(0,212,161,.12)', sell:'rgba(255,77,106,.12)', 'wd-mc':'rgba(255,107,0,.12)', 'wd-bk':'rgba(59,142,255,.12)' };
+  return map[type] || 'rgba(245,200,66,.1)';
+}
+function typeColor(type) {
+  const map = { buy:'var(--green)', sell:'var(--red)', 'wd-mc':'#FF6B00', 'wd-bk':'var(--blue)' };
+  return map[type] || 'var(--gold)';
+}
+function fmtTime(d) {
+  if (!d) return '—';
+  const now = new Date();
+  const diff = Math.floor((now - d) / 60000);
+  if (diff < 1) return 'Kounye a';
+  if (diff < 60) return diff + ' min';
+  if (diff < 1440) return Math.floor(diff/60) + 'h ' + (diff%60) + 'min';
+  return d.toLocaleDateString('fr');
+}
+
+function buildOrderCard(o) {
+  const isCompleted = o.status === 'completed';
+  let fieldsHTML = '';
+
+  if (o.type === 'buy' || o.type === 'sell') {
+    const isExternal = o.dest === 'external' && o.destAddr;
+    const destHTML = isExternal
+      ? `<div class="ord-field full" style="background:rgba(245,200,66,.06);border:1.5px solid rgba(245,200,66,.25)">
+           <div class="ord-field-lbl" style="color:var(--gold)">📋 Adrès Crypto pou Voye — KOPYE SA</div>
+           <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+             <div style="font-family:monospace;font-size:13px;color:var(--gold);word-break:break-all;flex:1;line-height:1.5">${o.destAddr}</div>
+             <button onclick="navigator.clipboard?.writeText('${o.destAddr}');this.textContent='✓';setTimeout(()=>this.textContent='Kopye',2000)"
+               style="padding:8px 14px;border-radius:9px;border:none;background:rgba(245,200,66,.2);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0">Kopye</button>
+           </div>
+           <div style="font-size:11px;color:var(--muted2);margin-top:8px">Rezo: <strong style="color:var(--text)">${o.coin === 'SOL' ? 'Solana' : 'TRC-20 / TRC-10'}</strong></div>
+         </div>`
+      : `<div class="ord-field full"><div class="ord-field-lbl">Destinasyon</div><div class="ord-field-val" style="color:var(--green)">✓ Wallet AyiPay kliyan — kreye nan kont li</div></div>`;
+    const amtDisplay = typeof o.amountUsdt === 'number'
+      ? (o.amountUsdt < 1 ? o.amountUsdt.toFixed(6) : o.amountUsdt.toFixed(4))
+      : String(o.amountUsdt);
+    fieldsHTML = `
+      <div class="ord-field"><div class="ord-field-lbl">Itilizatè</div><div class="ord-field-val">${o.user}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">ID Itilizatè</div><div class="ord-field-val" style="color:var(--gold);font-family:monospace">${o.userUid}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Crypto achte</div><div class="ord-field-val" style="color:var(--gold);font-family:'Syne',sans-serif;font-size:15px;font-weight:800">${amtDisplay} ${o.coin}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Kliyan peye</div><div class="ord-field-val">${typeof o.amountHtg === 'number' ? o.amountHtg.toLocaleString('fr',{maximumFractionDigits:0}) : o.amountHtg} HTG</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Metòd Peman</div><div class="ord-field-val">${o.method}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Taux</div><div class="ord-field-val">${o.payRate} HTG/${o.coin}</div></div>
+      ${destHTML}
+      <div class="ord-field full"><div class="ord-field-lbl">Referans</div><div class="ord-field-val" style="font-family:monospace;font-size:11px">${o.id}</div></div>`;
+  } else if (o.type === 'wd-mc') {
+    fieldsHTML = `
+      <div class="ord-field"><div class="ord-field-lbl">Itilizatè</div><div class="ord-field-val">${o.user}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">ID Itilizatè</div><div class="ord-field-val" style="color:var(--gold);font-family:monospace">${o.userUid}</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Non sou MonCash</div><div class="ord-field-val" style="color:var(--text);font-size:14px">${o.mcName}</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Nimewo MonCash (voye lajan la)</div><div class="ord-field-val" style="color:var(--gold);font-size:15px;font-family:monospace">${o.mcPhone}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Montan voye</div><div class="ord-field-val" style="color:var(--gold)">${o.amountUsdt.toFixed(2)} USDT</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Frais (1.5%)</div><div class="ord-field-val" style="color:var(--red)">-${o.fee.toFixed(2)} USDT</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">💰 Itilizatè dwe resevwa</div><div class="ord-field-val" style="color:var(--green);font-family:'Syne',sans-serif;font-size:16px;font-weight:800">${o.amountHtg.toLocaleString('fr',{maximumFractionDigits:0})} HTG</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Referans</div><div class="ord-field-val" style="font-family:monospace;font-size:11px">${o.id}</div></div>`;
+  } else if (o.type === 'wd-bk') {
+    fieldsHTML = `
+      <div class="ord-field"><div class="ord-field-lbl">Itilizatè</div><div class="ord-field-val">${o.user}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">ID Itilizatè</div><div class="ord-field-val" style="color:var(--gold);font-family:monospace">${o.userUid}</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Bank (voye lajan la)</div><div class="ord-field-val" style="color:var(--blue);font-size:14px">${o.bank}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Non Konplè</div><div class="ord-field-val">${o.bkName}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Nimewo Kont</div><div class="ord-field-val" style="font-family:monospace;color:var(--gold)">${o.bkAccount}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Peyi</div><div class="ord-field-val">${o.bkCountry}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Vil</div><div class="ord-field-val">${o.bkCity||'—'}</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Adres</div><div class="ord-field-val">${o.bkAddress||'—'}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Telefòn</div><div class="ord-field-val">${o.bkPhone||'—'}</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Montan voye</div><div class="ord-field-val" style="color:var(--gold)">${o.amountUsdt.toFixed(2)} USDT</div></div>
+      <div class="ord-field"><div class="ord-field-lbl">Frais (1.5%)</div><div class="ord-field-val" style="color:var(--red)">-${o.fee.toFixed(2)} USDT</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">💰 Itilizatè dwe resevwa</div><div class="ord-field-val" style="color:var(--green);font-family:'Syne',sans-serif;font-size:16px;font-weight:800">${o.currency==='usd' ? '$'+parseFloat(o.amountRcv).toFixed(2)+' USD' : parseFloat(o.amountRcv).toLocaleString('fr',{maximumFractionDigits:0})+' HTG'}</div></div>
+      <div class="ord-field full"><div class="ord-field-lbl">Referans</div><div class="ord-field-val" style="font-family:monospace;font-size:11px">${o.id}</div></div>`;
+  }
+
+  const actionsHTML = isCompleted
+    ? `<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid rgba(0,212,161,.15)">
+        <svg width="14" height="14" fill="none" stroke="var(--green)" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span style="font-size:12px;color:var(--green);font-weight:600">Konplè — ${fmtTime(o.completedAt)}</span>
+       </div>`
+    : `<div class="ord-actions">
+        <button class="ord-complete" onclick="completeOrder('${o.id}')">✓ Mak Konplete</button>
+        <button class="ord-reject"   onclick="rejectOrder('${o.id}')">Anile</button>
+       </div>`;
+
+  return `<div class="ord-card${isCompleted?' completed':''}" id="ord-${o.id}">
+    <div class="ord-card-top">
+      <span class="ord-type-badge" style="background:${typeBg(o.type)};color:${typeColor(o.type)}">${typeLabel(o.type)}</span>
+      <span class="ord-ref">${o.id}</span>
+      <span class="ord-time">${fmtTime(o.createdAt)}</span>
+    </div>
+    <div class="ord-info">${fieldsHTML}</div>
+    ${actionsHTML}
+  </div>`;
+}
+
+function renderOrdersList() {
+  const container = document.getElementById('orders-list-el');
+  const empty     = document.getElementById('orders-empty');
+  if (!container) return;
+  let list = ORDERS_QUEUE.filter(o => o.status === 'pending');
+  if (orderFilter !== 'all') list = list.filter(o => o.type === orderFilter);
+  if (list.length === 0) {
+    container.innerHTML = ''; empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    container.innerHTML = list.map(o => buildOrderCard(o)).join('');
+  }
+}
+
+function renderHistoryList() {
+  const container = document.getElementById('history-list-el');
+  const empty     = document.getElementById('history-empty');
+  if (!container) return;
+  const list = ORDERS_QUEUE.filter(o => o.status === 'completed' || o.status === 'rejected');
+  if (list.length === 0) {
+    container.innerHTML = ''; empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    container.innerHTML = list.map(o => buildOrderCard(o)).join('');
+  }
+}
+
+function completeOrder(id) {
+  const o = ORDERS_QUEUE.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'completed';
+  o.completedAt = new Date();
+  updateAdminAlert();
+  renderOrdersList();
+  toast('Konplè ✓', `Kòmand ${id} — Mak konplè.`);
+}
+
+function rejectOrder(id) {
+  const o = ORDERS_QUEUE.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'rejected';
+  o.completedAt = new Date();
+  updateAdminAlert();
+  renderOrdersList();
+  toast('Anile', `Kòmand ${id} — Anile.`);
+}
+
+// ══ NAVIGATION ══════════════════════════════════
+let navHist=['pg-home'];
+function goPage(id){const cur=document.querySelector('.page.active');if(!cur||cur.id===id)return;cur.classList.add('exit');setTimeout(()=>cur.classList.remove('active','exit'),200);document.getElementById(id)?.classList.add('active');navHist.push(id);}
+function goBack(){if(navHist.length<2)return;navHist.pop();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','exit'));document.getElementById(navHist[navHist.length-1])?.classList.add('active');}
+function goTab(t){document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));document.getElementById('tab-'+t)?.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','exit'));const map={home:'pg-home',market:'pg-market',wallet:'pg-wallet',profile:'pg-profile'};document.getElementById(map[t]||'pg-home')?.classList.add('active');navHist=[map[t]||'pg-home'];}
+function goToExchange(mode){setExTab(mode);goPage('pg-exchange');}
+
+// ══ RENDER ══════════════════════════════════════
+function init(){
+  // Set user ID in profile
+  const profUid = document.getElementById('prof-uid');
+  if(profUid) profUid.textContent = USER_UID;
+  renderTicker();renderMktRows();renderHomeMarket();
+  renderTxLists();renderTokens();renderOrders();
+  renderCoins();renderRefList();renderDepCoins();
+  renderAdmUsers('all');renderAdmKYC();
+  animAdmKPIs();drawChart();
+}
+
+function sparkHTML(sp,color){return `<div class="spark">${sp.map(h=>`<span style="height:${h}%;background:${color}"></span>`).join('')}</div>`;}
+function txIcon(plus){return `<div style="width:40px;height:40px;border-radius:12px;background:${plus?'rgba(0,212,161,.1)':'rgba(255,77,106,.1)'};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" fill="none" stroke="${plus?'var(--green)':'var(--red)'}" stroke-width="2" viewBox="0 0 24 24">${plus?'<path d="M12 19V5M5 12l7-7 7 7"/>':'<path d="M12 5v14M19 12l-7 7-7-7"/>'}</svg></div>`;}
+
+function renderTicker(){const inner=ALL_COINS.concat(ALL_COINS).map(c=>`<div class="tick-item"><span class="tick-nm" style="color:${c.color}">${c.sym}</span><span class="tick-px">$${c.price<10?c.price.toFixed(3):c.price.toLocaleString()}</span><span class="tick-ch" style="color:${c.ch>0?'var(--green)':'var(--red)'};background:${c.ch>0?'rgba(0,212,161,.1)':'rgba(255,77,106,.1)'}">${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%</span></div>`).join('');document.getElementById('ticker-el').innerHTML=inner;}
+
+let mktFilter_='all';
+function mktFilter(btn,f){document.querySelectorAll('.mft').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mktFilter_=f;renderMktRows();}
+function renderMktRows(){const coins=mktFilter_==='all'?ALL_COINS:ALL_COINS.filter(c=>c.tag.includes(mktFilter_));const sp=[40,55,45,70,80,90,100];document.getElementById('full-market').innerHTML=coins.map((c,i)=>`<div class="mkt-row" onclick="toast('${c.name}','$${c.price.toLocaleString()} · ${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%')"><div class="mkt-rank">${i+1}</div><div class="coin-badge" style="background:${c.color}20;color:${c.color};border:1px solid ${c.color}30;width:38px;height:38px;font-size:14px">${c.icon}</div><div class="mkt-info"><div class="mkt-name">${c.name}</div><div class="mkt-cap">${c.sym} · ${c.cap}</div></div>${sparkHTML(sp.map(_=>Math.random()*100),c.ch>0?'var(--green)':'var(--red)')}<div style="text-align:right;min-width:80px"><div class="mkt-price">${c.price<10?'$'+c.price.toFixed(3):'$'+c.price.toLocaleString()}</div><div class="mkt-change" style="color:${c.ch>0?'var(--green)':'var(--red)'}">${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%</div></div><button class="mkt-buy-btn" onclick="event.stopPropagation();openBuySheet()">Achte</button></div>`).join('');}
+
+function renderHomeMarket(){const sp=[40,55,45,70,80,90,100];document.getElementById('home-market').innerHTML=ALL_COINS.slice(0,5).map(c=>`<div class="list-row" onclick="goTab('market')"><div class="coin-badge" style="background:${c.color}20;color:${c.color};border:1px solid ${c.color}30">${c.icon}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${c.name}</div><div style="font-size:11px;color:var(--muted2);margin-top:1px">${c.sym}</div></div>${sparkHTML(sp,c.ch>0?'var(--green)':'var(--red)')}<div style="text-align:right;margin-left:10px"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">${c.price<10?'$'+c.price.toFixed(3):'$'+c.price.toLocaleString()}</div><div style="font-size:11px;font-weight:700;margin-top:2px;color:${c.ch>0?'var(--green)':'var(--red)'}">${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%</div></div></div>`).join('');}
+
+function renderTxLists(){const html=TXS.map(t=>`<div class="list-row">${txIcon(t.plus)}<div style="flex:1"><div style="font-weight:600;font-size:13px">${t.t}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">${t.sub}</div></div><div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:${t.plus?'var(--green)':'var(--red)'}">${t.amt}</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">${t.date}</div></div></div>`).join('');['tx-home','tx-wallet'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=html;});}
+function renderTokens(){document.getElementById('tokens-list').innerHTML=TOKENS.map(t=>`<div class="list-row" onclick="openSheet('sh-deposit')"><div class="coin-badge" style="background:${t.color}20;color:${t.color};border:1px solid ${t.color}30">${t.icon}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${t.name}</div><div style="font-size:11px;color:var(--muted2);margin-top:1px">${t.net}</div></div><div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:${t.color}">${t.bal}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">≈ $${t.usd.toFixed(2)}</div></div></div>`).join('');}
+function renderOrders(){document.getElementById('orders-list').innerHTML=ORDERS.map(o=>`<div class="list-row"><div style="width:40px;height:40px;border-radius:12px;background:${o.done?'rgba(0,212,161,.1)':'rgba(245,200,66,.08)'};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" fill="none" stroke="${o.done?'var(--green)':'var(--gold)'}" stroke-width="2" viewBox="0 0 24 24">${o.done?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'}</svg></div><div style="flex:1"><div style="font-weight:600;font-size:13px">${o.type} ${o.coin}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">${o.detail}</div></div><div style="text-align:right"><span class="pill ${o.done?'pill-g':'pill-au'}">${o.done?'Fèt':'An atant'}</span><div style="font-size:10px;color:var(--muted2);margin-top:4px">${o.date}</div></div></div>`).join('');}
+function renderCoins(){document.getElementById('coins-list').innerHTML=ALL_COINS.map(c=>`<div class="list-row" onclick="selectExCoin('${c.sym}');closeSheet('sh-coins')"><div class="coin-badge" style="background:${c.color}20;color:${c.color};border:1px solid ${c.color}30">${c.icon}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${c.name}</div><div style="font-size:12px;color:var(--muted2)">${c.sym} · ${c.net}</div></div><div style="font-size:13px;font-weight:700;color:${c.ch>0?'var(--green)':'var(--red)'}">${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%</div></div>`).join('');}
+function renderRefList(){document.getElementById('ref-list').innerHTML=REFS.map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.025)"><div style="width:40px;height:40px;border-radius:50%;background:${r.color}20;color:${r.color};border:1px solid ${r.color}28;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0">${r.n[0]}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${r.n}</div><div style="font-size:11px;margin-top:2px;color:${r.q?'var(--green)':'var(--muted2)'}">${r.q?'Kalifikye ($100+)':'Pa atenn $100 ankò'}</div></div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--gold)">${r.bonus>0?'+'+r.bonus+' USDT':'—'}</div></div>`).join('');}
+
+// ── DEPOSIT COINS (6 only) ──
+function renderDepCoins(){
+  const grid=document.getElementById('dep-coin-grid');
+  grid.innerHTML=DEP_COINS.map(sym=>{const c=ALL_COINS.find(x=>x.sym===sym);return`<div class="dep-coin-card" id="dcc-${sym}" onclick="selectDep('${sym}')"><div class="coin-badge" style="background:${c.color}20;color:${c.color};border:1px solid ${c.color}30;width:36px;height:36px;font-size:13px">${c.icon}</div><div class="dep-coin-sym">${sym}</div><div class="dep-coin-net">${DEP_NETS[sym]}</div></div>`;}).join('');
+}
+function selectDep(sym){
+  document.querySelectorAll('[id^="dcc-"]').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('dcc-'+sym)?.classList.add('sel');
+  selDepCoin=sym;
+  const c=ALL_COINS.find(x=>x.sym===sym);
+  document.getElementById('dep-lbl').textContent=`Adrès ${sym} (${DEP_NETS[sym]})`;
+  document.getElementById('dep-addr').textContent=DEP_ADDRS[sym];
+  document.getElementById('dep-warn-coin').textContent=`${sym} ${DEP_NETS[sym]}`;
+  document.getElementById('dep-detail').style.display='block';
+  drawDepQR(DEP_ADDRS[sym]);
+}
+function copyDep(){if(!selDepCoin)return;navigator.clipboard?.writeText(DEP_ADDRS[selDepCoin]);toast('Adrès Kopye','Kole li nan platfòm voye ou.');}
+
+// QR CODE
+function drawQR(cv,txt){if(!cv)return;const ctx=cv.getContext('2d');const size=cv.width,cells=21,cell=size/cells;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#000';let seed=0;for(let i=0;i<txt.length;i++)seed=((seed<<5)-seed)+txt.charCodeAt(i);seed=Math.abs(seed);const rng=s=>{s=((s>>16)^s)*0x45d9f3b;s=((s>>16)^s)*0x45d9f3b;return((s>>16)^s)>>>0;};[[0,0],[0,cells-7],[cells-7,0]].forEach(([r,c])=>{ctx.fillRect(c*cell,r*cell,7*cell,7*cell);ctx.fillStyle='#fff';ctx.fillRect((c+1)*cell,(r+1)*cell,5*cell,5*cell);ctx.fillStyle='#000';ctx.fillRect((c+2)*cell,(r+2)*cell,3*cell,3*cell);ctx.fillStyle='#000';});let s=seed;for(let r=0;r<cells;r++)for(let c=0;c<cells;c++){if((r<8&&c<8)||(r<8&&c>cells-9)||(r>cells-9&&c<8))continue;s=rng(s+r*cells+c);if(s%3===0){ctx.fillStyle='#000';ctx.fillRect(c*cell,r*cell,cell,cell);}}}
+function drawDepQR(txt){drawQR(document.getElementById('dep-qr'),txt);}
+
+// ── MARKET CHART (simulated live) ──
+function drawChart(){
+  const path=document.getElementById('chart-path');if(!path)return;
+  const W=300,H=60,pts=[];
+  let v=30;for(let i=0;i<30;i++){v+=((Math.random()-.4)*5);v=Math.max(5,Math.min(55,v));pts.push(v);}
+  const xs=i=>i*(W/(pts.length-1));const ys=v=>H-v;
+  const line=pts.map((p,i)=>`${i===0?'M':'L'}${xs(i)},${ys(p)}`).join(' ');
+  path.setAttribute('d',line+` L${xs(pts.length-1)},${H} L${xs(0)},${H} Z`);
+}
+setInterval(()=>{drawChart();const btc=ALL_COINS[0];document.getElementById('btc-live-price').textContent='$'+btc.price.toLocaleString();const el=document.getElementById('btc-live-change');el.textContent=(btc.ch>0?'▲ +':'▼ ')+Math.abs(btc.ch)+'%';el.className='pill '+(btc.ch>0?'pill-g':'pill-r');},3000);
+
+// ── ADMIN ──
+let admFilter='all';
+function admTab(btn,f){document.querySelectorAll('.adm-t').forEach(b=>b.classList.remove('active'));btn.classList.add('active');admFilter=f;renderAdmUsers(f);}
+function renderAdmUsers(f){const list=f==='all'?ADM_USERS:ADM_USERS.filter(u=>u.status===f);document.getElementById('adm-usr-list').innerHTML=list.map(u=>`<div class="adm-user"><div class="adm-av" style="background:${u.color}20;color:${u.color};border:1px solid ${u.color}30">${u.name[0]}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${u.name}</div><div style="font-size:11px;color:var(--muted2);margin-top:1px">${u.email}</div></div><div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--gold)">$${u.bal.toLocaleString()}</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">${u.date}</div><span class="pill ${u.status==='verified'?'pill-g':u.status==='pending'?'pill-au':'pill-r'}" style="font-size:10px;margin-top:3px">${u.status==='verified'?'Verifye':u.status==='pending'?'An Atant':'Suspann'}</span></div></div>`).join('')||'<div style="padding:20px;text-align:center;color:var(--muted2);font-size:13px">Pa gen itilizatè</div>';}
+function renderAdmWD(){const el=document.getElementById('adm-wd-list');if(!el)return;el.innerHTML=ADM_WD.map((w,i)=>`<div class="adm-wd" id="wd-${i}"><div style="width:36px;height:36px;border-radius:50%;background:${w.color}20;color:${w.color};border:1px solid ${w.color}30;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0">${w.user[0]}</div><div class="adm-wd-info"><div class="adm-wd-name">${w.user}</div><div class="adm-wd-method">${w.method}</div><div class="adm-wd-time">${w.age}</div></div><div class="adm-wd-amt">${w.amt} USDT</div><div style="display:flex;gap:5px;flex-shrink:0"><button class="adm-approve" onclick="approveWD(${i})">Apwouve</button><button class="adm-reject" onclick="rejectWD(${i})">Rejte</button></div></div>`).join('');}
+function renderAdmKYC(){document.getElementById('adm-kyc-list').innerHTML=[{n:'Farah Joseph',doc:'CIN',date:'Jodi a',color:'#F5C842'},{n:'Claudette Max',doc:'Pasepò',date:'Jodi a',color:'#3B8EFF'},{n:'Wilfried K.',doc:'CIN',date:'Yè',color:'#00D4A1'}].map((k,i)=>`<div class="adm-user"><div class="adm-av" style="background:${k.color}20;color:${k.color};border:1px solid ${k.color}30">${k.n[0]}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${k.n}</div><div style="font-size:11px;color:var(--muted2);margin-top:1px">${k.doc} · ${k.date}</div></div><div style="display:flex;gap:5px"><button class="adm-approve" onclick="toast('KYC','${k.n} — Apwouve.')">Apwouve</button><button class="adm-reject" onclick="toast('KYC','${k.n} — Rejte.')">Rejte</button></div></div>`).join('');}
+function animAdmKPIs(){const an=(id,pre,to,dec)=>{const el=document.getElementById(id);if(!el)return;let cur=0;const t=setInterval(()=>{cur=Math.min(cur+to/80,to);el.textContent=pre+(dec?cur.toFixed(dec):Math.floor(cur).toLocaleString());if(cur>=to)clearInterval(t);},16);};an('a-vol','$',28420,2);an('a-usr','',12438,0);an('a-txs','',154,0);an('a-rev','$',994.70,2);}
+function approveWD(i){const el=document.getElementById('wd-'+i);if(el){el.style.opacity='.3';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),350);}toast('Apwouve',ADM_WD[i]?.amt+' USDT voye.');}
+function rejectWD(i){const el=document.getElementById('wd-'+i);if(el){el.style.opacity='.3';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),350);}toast('Rejte','Retrè anile.');}
+function exportCSV(){const csv=['ID,Non,Imèl,Statut,Balans'].concat(ADM_USERS.map(u=>`${u.id},"${u.name}",${u.email},${u.status},$${u.bal}`)).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='ayipay-users.csv';a.click();toast('Ekspòte','CSV telechaje.');}
+
+// ── EXCHANGE ──
+function setExTab(t){['buy','sell','conv'].forEach(k=>{const el=document.getElementById('et-'+k);if(el)el.className='ex-tab'+(k===t?' '+t:'');});}
+function selectExCoin(sym){exSelCoin=ALL_COINS.find(c=>c.sym===sym)||exSelCoin;document.getElementById('ex-sel').textContent=sym;calcEx();}
+function calcEx(){const v=parseFloat(document.getElementById('ex-in').value)||0;document.getElementById('ex-out').value=v>0?(v*HTG*.965).toFixed(2):'';}
+function swapEx(){document.getElementById('ex-in').value='';document.getElementById('ex-out').value='';}
+function selPay(el){const par=el.closest('.pay-methods,.sh-body');(par?par.querySelectorAll('.pay-opt'):document.querySelectorAll('.pay-opt')).forEach(e=>e.classList.remove('sel'));el.classList.add('sel');}
+function doExchange(){
+  const v=parseFloat(document.getElementById('ex-in').value)||0;
+  if(!v){toast('Atansyon','Tape yon montan dabò.');return;}
+  const tab = document.querySelector('.ex-tab.buy') ? (document.getElementById('et-buy').classList.contains('buy') ? 'buy' : 'sell') : 'buy';
+  // Detect active tab
+  let type = 'buy';
+  if(document.getElementById('et-sell').classList.contains('sell')) type='sell';
+  const method = document.querySelector('.pay-opt.sel')?.textContent || 'MonCash';
+  const htg = v * HTG * .965;
+  const ordId = pushExchangeOrder(type, exSelCoin.sym, v, htg, method, HTG);
+  toast('Soumèt ✓', `Kòmand ${ordId} kreye — Admin ap trete.`);
+  document.getElementById('ex-in').value='';
+  document.getElementById('ex-out').value='';
+}
+
+// ══ BUY FLOW ════════════════════════════════════════
+const BUY_COINS = [
+  { sym:'USDT', name:'Tether USDT', net:'TRC-20',  color:'#26A17B', icon:'₮', price:1.00,   ch:+0.01,
+    addrPrefix:['T'], addrLen:[34], hint:'Adrès TRC-20 kòmanse ak T, 34 karaktè' },
+  { sym:'TRX',  name:'TRON',        net:'TRC-10',  color:'#FF0013', icon:'T', price:0.108,  ch:+5.2,
+    addrPrefix:['T'], addrLen:[34], hint:'Adrès TRON kòmanse ak T, 34 karaktè' },
+  { sym:'SOL',  name:'Solana',      net:'Solana',  color:'#9945FF', icon:'S', price:185.40, ch:-0.9,
+    addrPrefix:[], addrLen:[32,44], hint:'Adrès Solana: 32–44 karaktè alphanumerik' },
+];
+
+let buyStep    = 1;
+let buyCoin    = null;
+let buyDest    = 'wallet';
+let addrValid  = false;
+
+function openBuySheet() {
+  buyStep = 1; buyCoin = null; buyDest = 'wallet'; addrValid = false;
+  buyRenderCoins();
+  buyShowStep(1);
+  document.getElementById('buy-sh-title').textContent = 'Achte Crypto';
+  document.getElementById('buy-sh-sub').textContent   = 'Chwazi crypto ou vle achte';
+  openSheet('sh-buy');
+}
+
+function buyRenderCoins() {
+  const grid = document.getElementById('buy-crypto-grid');
+  if (!grid) return;
+  grid.innerHTML = BUY_COINS.map(c => `
+    <div class="buy-crypto-card${buyCoin?.sym===c.sym?' sel':''}" id="bcc-${c.sym}" onclick="pickBuyCoin('${c.sym}')">
+      <div class="cir" style="background:${c.color}20;color:${c.color};border:1px solid ${c.color}30;width:44px;height:44px;font-size:16px;flex-shrink:0">${c.icon}</div>
+      <div class="buy-c-info">
+        <div class="buy-c-name">${c.name}</div>
+        <div class="buy-c-net">${c.sym} · ${c.net}</div>
+      </div>
+      <div>
+        <div class="buy-c-price">$${c.price < 1 ? c.price.toFixed(3) : c.price.toLocaleString()}</div>
+        <div class="buy-c-chg" style="color:${c.ch>0?'var(--green)':'var(--red)'}">${c.ch>0?'▲':'▼'}${Math.abs(c.ch)}%</div>
+      </div>
+    </div>`
+  ).join('');
+  // Auto-select first
+  if (!buyCoin) { buyCoin = BUY_COINS[0]; document.getElementById('bcc-USDT')?.classList.add('sel'); }
+}
+
+function pickBuyCoin(sym) {
+  buyCoin = BUY_COINS.find(c => c.sym === sym);
+  document.querySelectorAll('[id^="bcc-"]').forEach(e => e.classList.remove('sel'));
+  document.getElementById('bcc-' + sym)?.classList.add('sel');
+}
+
+function buyShowStep(n) {
+  buyStep = n;
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('buy-step-' + i);
+    if (el) el.style.display = i === n ? 'block' : 'none';
+  });
+  const titles = {1:'Chwazi Crypto',2:'Montan & Peman',3:'Destinasyon'};
+  const subs   = {1:'Chwazi crypto ou vle achte', 2:'Tape montan ou vle depanse', 3:'Kote crypto a pral ale?'};
+  document.getElementById('buy-sh-title').textContent = titles[n] || 'Achte Crypto';
+  document.getElementById('buy-sh-sub').textContent   = subs[n] || '';
+}
+
+function buyNext(step) {
+  if (step === 2) {
+    if (!buyCoin) { toast('Atansyon','Chwazi yon crypto dabò.'); return; }
+    // Recap selected coin
+    const recap = document.getElementById('buy-selected-recap');
+    if (recap) recap.innerHTML = `
+      <div style="width:44px;height:44px;border-radius:50%;background:${buyCoin.color}20;color:${buyCoin.color};border:1px solid ${buyCoin.color}30;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0">${buyCoin.icon}</div>
+      <div style="flex:1">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px">${buyCoin.name}</div>
+        <div style="font-size:12px;color:var(--muted2);margin-top:2px">${buyCoin.sym} · ${buyCoin.net}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">$${buyCoin.price < 1 ? buyCoin.price.toFixed(3) : buyCoin.price.toLocaleString()}</div>
+        <div style="font-size:11px;font-weight:700;color:${buyCoin.ch>0?'var(--green)':'var(--red)'};">${buyCoin.ch>0?'▲':'▼'}${Math.abs(buyCoin.ch)}%</div>
+      </div>`;
+    buyShowStep(2);
+    return;
+  }
+  if (step === 3) {
+    const htg = parseFloat(document.getElementById('buy-amt-htg').value) || 0;
+    if (htg < 100) { toast('Minimòm','Minimòm achte: 100 HTG.'); return; }
+    // Reset destination
+    selDest('wallet');
+    document.getElementById('buy-addr-inp').value = '';
+    document.getElementById('addr-feedback').textContent = '';
+    document.getElementById('addr-status-icon').textContent = '';
+    addrValid = false;
+    buyShowStep(3);
+    return;
+  }
+  buyShowStep(step);
+}
+
+function calcBuyAmt() {
+  const htg = parseFloat(document.getElementById('buy-amt-htg').value) || 0;
+  const sum  = document.getElementById('buy-summary');
+  const hint = document.getElementById('buy-amt-hint');
+  if (!buyCoin || htg < 100) {
+    sum.style.display = 'none';
+    hint.textContent  = htg > 0 && htg < 100 ? '⚠️ Minimòm: 100 HTG' : 'Tape montan an HTG — ou wè konbyen crypto w pral resevwa';
+    hint.style.color  = htg > 0 && htg < 100 ? 'var(--red)' : 'var(--muted2)';
+    return;
+  }
+  const fee      = htg * 0.035;
+  const netHtg   = htg - fee;
+  const usdValue = netHtg / HTG_RATE;
+  const coinAmt  = usdValue / buyCoin.price;
+  hint.textContent = '';
+  sum.style.display = 'block';
+  document.getElementById('bs-pay').textContent  = htg.toLocaleString('fr') + ' HTG';
+  document.getElementById('bs-fee').textContent  = '-' + fee.toFixed(0) + ' HTG';
+  document.getElementById('bs-rate').textContent = '1 ' + buyCoin.sym + ' = ' + (buyCoin.price * HTG_RATE).toFixed(2) + ' HTG';
+  document.getElementById('bs-rcv').textContent  = coinAmt < 0.01 ? coinAmt.toFixed(6) : coinAmt.toFixed(4) + ' ' + buyCoin.sym;
+}
+
+function selDest(d) {
+  buyDest = d;
+  document.getElementById('dest-wallet').classList.toggle('sel', d === 'wallet');
+  document.getElementById('dest-external').classList.toggle('sel', d === 'external');
+  const addrSec = document.getElementById('buy-addr-section');
+  if (d === 'external') {
+    addrSec.style.display = 'block';
+    document.getElementById('buy-addr-network').textContent = buyCoin?.sym || 'Crypto';
+    document.getElementById('buy-addr-inp').placeholder = buyCoin?.hint || 'Kole adrès la...';
+    addrValid = false;
+    updateBuyConfirmBtn();
+  } else {
+    addrSec.style.display = 'none';
+    addrValid = true;
+    updateBuyConfirmBtn();
+  }
+}
+
+function validateCryptoAddr() {
+  const addr = document.getElementById('buy-addr-inp').value.trim();
+  const icon = document.getElementById('addr-status-icon');
+  const fb   = document.getElementById('addr-feedback');
+  if (!addr) { icon.textContent=''; fb.textContent=''; addrValid=false; updateBuyConfirmBtn(); return; }
+
+  // Show checking spinner
+  icon.innerHTML = '<div style="width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite"></div>';
+  fb.style.color = 'var(--muted2)';
+  fb.textContent = 'Ap verifye adrès la...';
+  addrValid = false;
+  updateBuyConfirmBtn();
+
+  clearTimeout(window._addrTimer);
+  window._addrTimer = setTimeout(() => {
+    const c = buyCoin;
+    let valid = false, msg = '', color = '';
+
+    if (!c) { valid = false; msg = 'Chwazi crypto dabò.'; color='var(--red)'; }
+    else if (c.sym === 'USDT' || c.sym === 'TRX') {
+      // TRC-20 / TRC-10: starts with T, 34 chars, base58
+      valid = /^T[A-Za-z0-9]{33}$/.test(addr);
+      if (!valid) {
+        if (!addr.startsWith('T'))       msg = '❌ Adrès TRC-20/TRX dwe kòmanse ak "T"';
+        else if (addr.length !== 34)     msg = `❌ Adrès dwe gen 34 karaktè (ou gen ${addr.length})`;
+        else                             msg = '❌ Karaktè envalid nan adrès la';
+      } else { msg = '✓ Adrès TRC-20 valide — ' + addr.slice(0,6) + '...' + addr.slice(-4); }
+      color = valid ? 'var(--green)' : 'var(--red)';
+    } else if (c.sym === 'SOL') {
+      // Solana: base58, 32-44 chars
+      valid = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
+      if (!valid) {
+        if (addr.length < 32)            msg = `❌ Twò kout (ou gen ${addr.length}, minimòm 32)`;
+        else if (addr.length > 44)       msg = `❌ Twò long (ou gen ${addr.length}, maksimòm 44)`;
+        else                             msg = '❌ Adrès Solana envalid — verifye l sou platfòm ou a';
+      } else { msg = '✓ Adrès Solana valide — ' + addr.slice(0,6) + '...' + addr.slice(-4); }
+      color = valid ? 'var(--green)' : 'var(--red)';
+    }
+
+    icon.textContent = valid ? '✓' : '✗';
+    icon.style.color = valid ? 'var(--green)' : 'var(--red)';
+    fb.textContent = msg;
+    fb.style.color  = color;
+    addrValid = valid;
+    updateBuyConfirmBtn();
+  }, 700);
+}
+
+function updateBuyConfirmBtn() {
+  const btn = document.getElementById('buy-confirm-btn');
+  if (!btn) return;
+  const canConfirm = buyDest === 'wallet' || (buyDest === 'external' && addrValid);
+  btn.disabled = !canConfirm;
+  btn.style.opacity = canConfirm ? '1' : '0.45';
+  btn.style.cursor  = canConfirm ? 'pointer' : 'not-allowed';
+}
+
+function submitBuy() {
+  const htg    = parseFloat(document.getElementById('buy-amt-htg').value) || 0;
+  const method = document.querySelector('#buy-step-2 .pay-opt.sel')?.textContent || 'MonCash';
+  const dest   = buyDest === 'wallet' ? 'AyiPay Wallet' : document.getElementById('buy-addr-inp').value.trim();
+  const fee    = htg * 0.035;
+  const netHtg = htg - fee;
+  const coinAmt = (netHtg / HTG_RATE) / buyCoin.price;
+
+  const extAddr = buyDest === 'external' ? document.getElementById('buy-addr-inp').value.trim() : '';
+  // Push to orders queue
+  pushExchangeOrder('buy', buyCoin.sym, coinAmt, htg, method, (buyCoin.price * HTG_RATE).toFixed(2), buyDest, extAddr);
+
+  closeSheet('sh-buy');
+  toast('Kòmand Kreye ✓', `Achte ${coinAmt.toFixed(4)} ${buyCoin.sym} — Admin ap trete.`);
+}
+// ── SEND ──
+function doSend(){const addr=document.getElementById('snd-addr').value.trim();const amt=parseFloat(document.getElementById('snd-amt').value)||0;if(!addr){toast('Adrès Manke','Tape adrès destinatè a.');return;}if(!amt){toast('Montan Manke','Tape yon montan.');return;}closeSheet('sh-send');toast('Voye',amt+' USDT ap voye.');}
+
+// ── KYC ──
+function openKYC(){document.getElementById('kyc-overlay').classList.add('open');kycGo(1);}
+function closeKYC(){document.getElementById('kyc-overlay').classList.remove('open');pendingAction=null;}
+function kycGo(n){[1,2,3].forEach(i=>{document.getElementById('kyc-s'+i).style.display=i===n?'block':'none';const b=document.getElementById('ks'+i);if(b)b.style.background=i<=n?'var(--gold)':'var(--b1)';});}
+function kycNext(step){if(step===1){const nm=document.getElementById('kyc-name').value.trim(),db=document.getElementById('kyc-dob').value,id=document.getElementById('kyc-idnum').value.trim();if(!nm||!db||!id){toast('Atansyon','Ranpli tout chan yo.');return;}kycData={name:nm,dob:db,idnum:id,docType:kycDocType};kycGo(2);}}
+function selKYCDoc(t,el){kycDocType=t;document.querySelectorAll('#kyc-s1 .pay-opt').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');}
+function kycFileChosen(inp){if(!inp.files[0])return;const prev=document.getElementById('kyc-prev');document.getElementById('kyc-prev-wrap').style.display='block';document.getElementById('kyc-ai-btn').style.display='block';prev.src=URL.createObjectURL(inp.files[0]);}
+
+async function runKYC(){
+  kycGo(3);
+  const box=document.getElementById('kyc-res-box'),title=document.getElementById('kyc-res-title'),desc=document.getElementById('kyc-res-desc');
+  const okBtn=document.getElementById('kyc-ok-btn'),retryBtn=document.getElementById('kyc-retry-btn'),items=document.getElementById('kyc-res-items');
+  box.className='kyc-result kyc-pending';title.textContent='AI ap verifye...';desc.textContent='Analiz dokiman — 5-10 sèkond.';okBtn.style.display='none';retryBtn.style.display='none';
+  items.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px 0"><div style="width:16px;height:16px;border:2px solid var(--b2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite"></div><span style="font-size:13px;color:var(--muted2)">Analiz AI...</span></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>';
+
+  const prompt=`Ou se yon sistèm KYC pou platfòm crypto an Ayiti. Analiz:
+- Non: ${kycData.name}
+- Dat Nesans: ${kycData.dob}
+- Nimewo ID: ${kycData.idnum}
+- Tip: ${kycData.docType==='cin'?'CIN':kycData.docType==='pass'?'Pasepò':'Pèmi Kondwi'}
+
+Reponn SÈLMAN an JSON (pa gen tèks lòt):
+{"approved":true/false,"score":0-100,"checks":[{"label":"Non valid","pass":true/false,"note":"..."},{"label":"Format ID","pass":true/false,"note":"..."},{"label":"18+ an","pass":true/false,"note":"..."},{"label":"Dokiman akseptab","pass":true/false,"note":"..."}],"message":"Mesaj kout an Kreyòl"}
+
+Règ: non dwe gen 2+ mo; CIN=10-15 chif; Pasepò=6-9 alphanumerik; Pèmi=8-12; 18+ an obligatwa; approve si score>=70`;
+
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})});const d=await r.json();const clean=(d.content?.[0]?.text||'{}').replace(/```json|```/g,'').trim();showKYCResult(JSON.parse(clean));}
+  catch{const nm=kycData.name.trim().split(' ').length>=2;const age=(new Date().getFullYear()-new Date(kycData.dob).getFullYear())>=18;const idOk=/^[A-Z0-9]{6,15}$/i.test(kycData.idnum);const score=(nm?25:0)+(age?25:0)+(idOk?25:0)+15;showKYCResult({approved:score>=70,score,checks:[{label:'Non valid',pass:nm,note:nm?'OK':'Mete non konplè'},{label:'Format ID',pass:idOk,note:idOk?'Format kòrèk':'Verifye nimewo ID'},{label:'18+ an',pass:age,note:age?'Konfime':'Ou dwe gen 18 an'},{label:'Dokiman akseptab',pass:true,note:'Tip valid'}],message:score>=70?'Verifikasyon reyisi!':'Kèk enfòmasyon pa kòrèk. Korije epi eseye ankò.'});}
+}
+
+function showKYCResult(r){
+  const box=document.getElementById('kyc-res-box'),title=document.getElementById('kyc-res-title'),desc=document.getElementById('kyc-res-desc');
+  const okBtn=document.getElementById('kyc-ok-btn'),retryBtn=document.getElementById('kyc-retry-btn'),items=document.getElementById('kyc-res-items');
+  box.className='kyc-result '+(r.approved?'kyc-ok':'kyc-fail');
+  title.textContent=r.approved?'Verifikasyon Reyisi!':'Verifikasyon Echwe';
+  desc.textContent=r.message||'';
+  items.innerHTML=(r.checks||[]).map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)"><div style="width:20px;height:20px;border-radius:50%;background:${c.pass?'rgba(0,212,161,.1)':'rgba(255,77,106,.1)'};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="${c.pass?'M2 6l3 3 5-5':'M3 3l6 6M9 3l-6 6'}" stroke="${c.pass?'var(--green)':'var(--red)'}" stroke-width="2" stroke-linecap="round"/></svg></div><div style="flex:1"><div style="font-weight:600;font-size:13px">${c.label}</div><div style="font-size:11px;color:var(--muted2)">${c.note}</div></div><span style="font-size:11px;font-weight:700;color:${c.pass?'var(--green)':'var(--red)'}">${c.pass?'✓':'✗'}</span></div>`).join('');
+  okBtn.style.display=r.approved?'block':'none';
+  retryBtn.style.display=r.approved?'none':'block';
+}
+function kycDone(){kycVerified=true;closeKYC();toast('KYC Apwouve','Ou ka fè tranzaksyon san limit.');if(pendingAction){setTimeout(()=>goPage('pg-exchange'),400);pendingAction=null;}}
+
+// ── REFERRAL ──
+const REF_MSG=`Vin jwenn mwen sou AyiPay! Premye exchange crypto ayisyen.\nAchte USDT, SOL, BTC ak MonCash.\nhttps://ayipay.ht/join?ref=JEAN2847`;
+function copyRef(){navigator.clipboard?.writeText('https://ayipay.ht/join?ref=JEAN2847');toast('Lyen Kopye','Pataje avèk zanmi ou yo.');}
+function shareWA(){window.open(`https://wa.me/?text=${encodeURIComponent(REF_MSG)}`);}
+function shareSMS(){window.open(`sms:?body=${encodeURIComponent(REF_MSG)}`);}
+function shareGen(){if(navigator.share)navigator.share({title:'AyiPay',text:REF_MSG,url:'https://ayipay.ht/join?ref=JEAN2847'});else{navigator.clipboard?.writeText(REF_MSG);toast('Kopye','Kole li kote ou vle.');}}
+function togEl(id){const el=document.getElementById(id);el.classList.toggle('on');toast(id.replace('tog-','').toUpperCase(),el.classList.contains('on')?'Aktive':'Dezaktive');}
+
+// ── SHEETS ──
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+function shOut(e,id){if(e.target===document.getElementById(id))closeSheet(id);}
+
+// ── CHATBOT ──
+const SYS=`Ou se AyiBot, asistan AyiPay. Reponn an Kreyòl. Max 3-4 phrase. Ekspè nan: USDT/SOL/BTC/ETH, MonCash, taux HTG 148.50, parrainage 10 USDT/$100+, KYC obligatwa 2e tx, frais 3.5%, 6 crypto pou depozit: BTC ETH USDT USDC SOL TRX.`;
+async function callAI(msg){chatHistory.push({role:'user',content:msg});try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:SYS,messages:chatHistory})});const d=await r.json();const rep=d.content?.[0]?.text||'Yon erè pase.';chatHistory.push({role:'assistant',content:rep});return rep;}catch{const f={achte:'Ale nan "Echanj", tape montan, chwazi MonCash epi konfime. Lajan ap kredite 10-30 minit.',depoze:'Ale nan "Resevwa" (bouton vèt), chwazi crypto ou vle (BTC, ETH, USDT, USDC, SOL ou TRX) epi kole adrès la nan platfòm voye ou.',vann:'Ale nan "Echanj" → "Vann", tape kantite, chwazi MonCash epi konfime. Lajan rive 10-30 minit.',frais:'Frais yo se 3.5% sou chak konvèsyon. 1 USDT = 148.50 HTG kounye a.',parrainage:'Pou chak zanmi ki fè $100+, ou resevwa 10 USDT otomatikman. Ale nan Pwofil → Parrainage.',retrait:'Retrait MonCash: 10-30 minit. Virement: 1-24 èdtan. Minimòm: 20 USDT. Pa gen frais.',kyc:'KYC obligatwa nan 2yèm tranzaksyon. Tape non, dat nesans, nimewo ID epi pran foto ID ou. AI verifye nan 10 sèkond.',sol:'Pou depoze SOL: ale nan "Resevwa", chwazi SOL, epi voye nan adrès Solana ki parèt la.',default:'Mwen la pou ede ou — depozit, konvèsyon, parrainage, KYC. Koman mwen ka ede?'};const lower=msg.toLowerCase();for(const[k,v]of Object.entries(f)){if(lower.includes(k))return v;}return f.default;}}
+function addMsg(txt,isUser){const msgs=document.getElementById('chat-msgs');const time=new Date().toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'});const d=document.createElement('div');d.className='msg '+(isUser?'msg-user':'msg-bot');d.style.animation='msgIn .3s ease';d.innerHTML=isUser?`<div class="msg-bubble">${txt}</div><div class="msg-time">${time}</div>`:`<div style="display:flex;align-items:flex-end;gap:8px"><div class="bot-av">A</div><div><div class="msg-bubble">${txt}</div><div class="msg-time">${time}</div></div></div>`;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function addTyping(){const msgs=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg msg-bot';d.id='typing-ind';d.innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px"><div class="bot-av">A</div><div class="typing-bbl"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function removeTyping(){document.getElementById('typing-ind')?.remove();}
+async function sendChat(){const inp=document.getElementById('chat-inp');const txt=inp.value.trim();if(!txt)return;inp.value='';inp.style.height='44px';document.getElementById('chat-sugg').style.display='none';addMsg(txt,true);addTyping();const rep=await callAI(txt);removeTyping();addMsg(rep,false);}
+function sendSugg(el){document.getElementById('chat-inp').value=el.textContent;sendChat();}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function autoResize(el){el.style.height='44px';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function clearChat(){chatHistory=[];const msgs=document.getElementById('chat-msgs');msgs.innerHTML=`<div class="msg msg-bot"><div style="display:flex;align-items:flex-end;gap:8px"><div class="bot-av">A</div><div><div class="msg-bubble">Bonjou! Mwen se AyiBot. Kijan mwen ka ede ou?</div><div class="msg-time">Kounye a</div></div></div></div>`;document.getElementById('chat-sugg').style.display='flex';}
+
+// ── TOAST ──
+let tTimer;
+function toast(title,msg){const el=document.getElementById('toast-el');document.getElementById('t-ti').textContent=title;document.getElementById('t-ms').textContent=msg;el.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>el.classList.remove('show'),3400);}
+
+// ── LIVE PRICES ──
+setInterval(()=>{ALL_COINS.forEach(c=>{const d=(Math.random()-.48)*.004;c.price*=(1+d);c.ch=parseFloat((c.ch+d*8).toFixed(2));});renderTicker();renderHomeMarket();if(document.getElementById('pg-market').classList.contains('active'))renderMktRows();},5000);
+
+// ── SWIPE BACK ──
+let sx=0;
+document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-sx>75&&navHist.length>1)goBack();},{passive:true});
+
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
